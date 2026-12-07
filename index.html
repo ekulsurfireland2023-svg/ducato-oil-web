@@ -366,6 +366,13 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 .nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 .nav button{font-size:11.5px}
 @media(prefers-reduced-motion:reduce){body::after,.orb,.orb i,#gSpin,.caret::after{animation:none}}
+.rankh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 2px 0;font-size:14px}
+.rankh b{font:600 15px "Space Grotesk",Inter,sans-serif}
+.rankh span{color:var(--mute);white-space:nowrap}
+.popt{position:relative}
+.popt.top{border-color:rgba(31,214,196,.55);box-shadow:0 0 0 1px rgba(31,214,196,.25),0 8px 24px rgba(31,214,196,.12)}
+.rk{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.rk.best{color:#04161a;background:linear-gradient(135deg,var(--ok),var(--ok2));padding:3px 8px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -554,7 +561,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 10;
+const WEB_VERSION = 11;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1400,13 +1407,18 @@ IMPORTANT: you do NOT have live web search for this answer. Do not invent prices
     out.innerHTML = `<p class="readst bad">I couldn’t pull clear listings for that one. Try wording it differently, or search these shops directly:</p>` + extLinks(part) + srcHtml; return;
   }
   if (!grounded) data.options.forEach(o => { o.url = ''; o.shop = ''; o.price_eur = null; o.price_text = ''; });
-  const opts = data.options.slice(0, 6).sort((a, b) => (Number(a.price_eur) || 1e9) - (Number(b.price_eur) || 1e9));
+  const opts = data.options.slice(0, 6).sort((a, b) => (Number(a.price_eur) > 0 ? Number(a.price_eur) : 1e9) - (Number(b.price_eur) > 0 ? Number(b.price_eur) : 1e9));
+  const priced = opts.filter(o => Number(o.price_eur) > 0).map(o => Number(o.price_eur));
+  const rankHead = priced.length >= 2
+    ? `<div class="rankh"><b>Cheapest to most expensive</b><span>\u20ac${Math.min(...priced).toFixed(2)} \u2013 \u20ac${Math.max(...priced).toFixed(2)}</span></div>`
+    : (grounded ? '' : `<div class="rankh"><b>Matching parts</b><span>tap Prices to compare</span></div>`);
   out.innerHTML = (grounded ? '' : `<p class="readst bad">Live price search is blocked on your Gemini key right now, so these are the matching part numbers — tap Prices to see live prices for each.</p>`) +
     (data.fitment_note ? `<p class="readst good">${esc(data.fitment_note)}</p>` : '') +
-    `<div class="pres">${opts.map(o => {
+    rankHead + `<div class="pres">${opts.map((o, i) => {
       const price = Number(o.price_eur) > 0 ? '€' + Number(o.price_eur).toFixed(2) : (o.price_text ? '' : 'Price on site');
       const url = httpsUrl(o.url);
-      return `<div class="popt"><div class="ph"><div><b>${esc(o.brand || '')} ${esc(o.name || '')}</b>${o.notes ? `<small>${esc(o.notes)}</small>` : ''}</div><span class="price">${esc(price)}</span></div>
+      const rank = Number(o.price_eur) > 0 ? `<span class="rk${i === 0 ? ' best' : ''}">${i === 0 ? 'Cheapest' : '#' + (i + 1)}</span>` : '';
+      return `<div class="popt${i === 0 && Number(o.price_eur) > 0 ? ' top' : ''}">${rank}<div class="ph"><div><b>${esc(o.brand || '')} ${esc(o.name || '')}</b>${o.notes ? `<small>${esc(o.notes)}</small>` : ''}</div><span class="price">${esc(price)}</span></div>
         ${o.part_number ? `<div class="pn">Part no. <code>${esc(o.part_number)}</code>${o.price_text ? ' · ' + esc(o.price_text) : ''}</div>` : (o.price_text ? `<div class="pn">${esc(o.price_text)}</div>` : '')}
         <div class="shop"><span>${esc(o.shop || '')}</span>${url ? `<a class="go" href="${esc(url)}">Open shop</a>` : `<a class="go" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(((o.brand || '') + ' ' + (o.part_number || o.name || part)).trim())}">Prices</a>`}</div></div>`;
     }).join('')}</div>` +
