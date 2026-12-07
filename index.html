@@ -394,6 +394,10 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 .qa{gap:6px;margin-top:12px}
 .qa .q{flex-direction:row;min-height:40px;padding:7px 6px;gap:6px;font-size:12px;border-radius:12px}
 .qa .q svg{width:16px;height:16px;flex:none}
+.ship{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sc{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#cfe0ea}
+.sc.gb{border-color:rgba(255,176,32,.45);color:#ffd28a}
+.xc{margin-top:8px;font-size:12.5px;line-height:1.4;color:#ffd28a;background:rgba(255,176,32,.07);border:1px solid rgba(255,176,32,.25);border-radius:10px;padding:7px 9px}
 </style>
 </head>
 <body>
@@ -582,7 +586,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 13;
+const WEB_VERSION = 14;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1368,8 +1372,13 @@ function partPrompt(part) {
 Part needed: "${part}".
 Use Google Search to find CURRENT listings that fit this exact van from shops selling to Ireland: Irish shops first, then UK/EU shops that deliver to Ireland. Give 3 to 6 options mixing good-value and premium brands (e.g. genuine Fiat/Mopar, Bosch, Mann, Mahle, Febi, Brembo, Ferodo, TRW where relevant).
 Reply with ONLY a JSON object, no other text, in this shape:
-{"part":"","fitment_note":"","options":[{"brand":"","name":"","part_number":"","price_eur":0,"price_text":"","shop":"","url":"","notes":""}],"tips":""}
-Rules: price_eur is a number in euro (convert GBP at today's rate and say so in price_text) or null if unknown. Only use URLs you actually found in search results. Mention in notes anything to check (e.g. ABS sensor, wheel size, VIN-dependent versions). Keep notes short.`;
+{"part":"","fitment_note":"","options":[{"brand":"","name":"","part_number":"","price_eur":0,"price_text":"","shop":"","url":"","ships_from":"","delivery_time":"","shipping_eur":0,"extra_charges":"","total_eur":0,"notes":""}],"tips":""}
+Rules: price_eur is the item price as a number in euro (convert GBP at today's rate and say so in price_text) or null if unknown.
+ships_from is one of "Ireland", "Northern Ireland", "Great Britain", "EU" or "Unknown".
+delivery_time is the shop's stated delivery time to Ireland (e.g. "1-2 working days"), or "" if not found.
+shipping_eur is the delivery cost to Ireland in euro (0 if free), or null if not found.
+extra_charges: for shops in Great Britain, say whether Irish VAT is charged at checkout or whether VAT/customs/handling fees may be due on delivery; otherwise "" unless something applies.
+total_eur is price_eur + shipping_eur when both are known, else null. Only use URLs you actually found in search results. Mention in notes anything to check (e.g. ABS sensor, wheel size, VIN-dependent versions). Keep notes short.`;
 }
 function parseJsonLoose(t) {
   t = String(t || '').replace(/```json|```/g, '');
@@ -1381,6 +1390,21 @@ const httpsUrl = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u) 
 function extLinks(part) {
   const q = encodeURIComponent('Fiat Ducato 2017 2.3 130 ' + part);
   return `<div class="ext"><a href="https://www.google.com/search?tbm=shop&q=${q}">Google Shopping</a><a href="https://www.ebay.ie/sch/i.html?_nkw=${q}">eBay.ie</a><a href="https://www.google.com/search?q=${encodeURIComponent('site:autodoc.ie Fiat Ducato 2017 2.3 ' + part)}">Autodoc</a></div>`;
+}
+const UK_NOTE = `<details class="more"><summary>Buying from the UK — extra charges</summary><p class="small">Since Brexit, parcels from Great Britain to Ireland can have Irish VAT (23%) added on delivery, plus a courier handling/clearance fee. Many big UK parts shops now charge Irish VAT at checkout so nothing extra is due — check before you pay. Customs duty usually doesn’t apply to parts made in the UK, but can on parts made elsewhere. Orders shipped from Northern Ireland or the EU have none of these extras.</p></details>`;
+function shipLine(o) {
+  const from = String(o.ships_from || '').trim(), dt = String(o.delivery_time || '').trim();
+  const sh = o.shipping_eur === null || o.shipping_eur === undefined || o.shipping_eur === '' ? null : Number(o.shipping_eur);
+  if (!from && !dt && sh === null && !o.extra_charges) return '';
+  const gb = /great britain|^uk$|united kingdom|england|scotland|wales/i.test(from);
+  const chips = [
+    from && from !== 'Unknown' ? `<span class="sc${gb ? ' gb' : ''}">From ${esc(from)}</span>` : '',
+    dt ? `<span class="sc">${esc(dt)}</span>` : '',
+    sh === null ? '<span class="sc">Shipping: check site</span>' : `<span class="sc">${sh === 0 ? 'Free delivery' : 'Delivery €' + sh.toFixed(2)}</span>`
+  ].join('');
+  const tot = o._cost > 0 && sh !== null && sh > 0 ? `<div class="pn">Delivered total about <b style="color:#fff">€${o._cost.toFixed(2)}</b></div>` : '';
+  const extra = o.extra_charges ? `<div class="xc">${esc(o.extra_charges)}</div>` : (gb ? '<div class="xc">Ships from Great Britain — Irish VAT (23%) and customs/handling fees may be charged on delivery unless VAT is included at checkout.</div>' : '');
+  return `<div class="ship">${chips}</div>${tot}${extra}`;
 }
 let partBusy = false;
 async function findPart(part) {
@@ -1428,22 +1452,26 @@ IMPORTANT: you do NOT have live web search for this answer. Do not invent prices
     out.innerHTML = `<p class="readst bad">I couldn’t pull clear listings for that one. Try wording it differently, or search these shops directly:</p>` + extLinks(part) + srcHtml; return;
   }
   if (!grounded) data.options.forEach(o => { o.url = ''; o.shop = ''; o.price_eur = null; o.price_text = ''; });
-  const opts = data.options.slice(0, 6).sort((a, b) => (Number(a.price_eur) > 0 ? Number(a.price_eur) : 1e9) - (Number(b.price_eur) > 0 ? Number(b.price_eur) : 1e9));
-  const priced = opts.filter(o => Number(o.price_eur) > 0).map(o => Number(o.price_eur));
+  data.options.forEach(o => { const p = Number(o.price_eur), sh = Number(o.shipping_eur); o._cost = p > 0 ? (Number(o.total_eur) > 0 ? Number(o.total_eur) : p + (o.shipping_eur !== null && o.shipping_eur !== '' && sh >= 0 ? sh : 0)) : 0; });
+  const opts = data.options.slice(0, 6).sort((a, b) => (a._cost > 0 ? a._cost : 1e9) - (b._cost > 0 ? b._cost : 1e9));
+  const priced = opts.filter(o => o._cost > 0).map(o => o._cost);
   const rankHead = priced.length >= 2
-    ? `<div class="rankh"><b>Cheapest to most expensive</b><span>\u20ac${Math.min(...priced).toFixed(2)} \u2013 \u20ac${Math.max(...priced).toFixed(2)}</span></div>`
+    ? `<div class="rankh"><b>Cheapest delivered first</b><span>\u20ac${Math.min(...priced).toFixed(2)} \u2013 \u20ac${Math.max(...priced).toFixed(2)}</span></div>`
     : (grounded ? '' : `<div class="rankh"><b>Matching parts</b><span>tap Prices to compare</span></div>`);
   out.innerHTML = (grounded ? '' : `<p class="readst bad">Live price search is blocked on your Gemini key right now, so these are the matching part numbers — tap Prices to see live prices for each.</p>`) +
     (data.fitment_note ? `<p class="readst good">${esc(data.fitment_note)}</p>` : '') +
     rankHead + `<div class="pres">${opts.map((o, i) => {
-      const price = Number(o.price_eur) > 0 ? '€' + Number(o.price_eur).toFixed(2) : (o.price_text ? '' : 'Price on site');
+      const price = Number(o.price_eur) > 0 ? '€' + Number(o.price_eur).toFixed(2) : '';
+      const nm = String(o.name || ''), br = String(o.brand || '');
+      const title = br && nm.toLowerCase().startsWith(br.toLowerCase()) ? nm : (br + ' ' + nm).trim();
       const url = httpsUrl(o.url);
       const rank = Number(o.price_eur) > 0 ? `<span class="rk${i === 0 ? ' best' : ''}">${i === 0 ? 'Cheapest' : '#' + (i + 1)}</span>` : '';
-      return `<div class="popt${i === 0 && Number(o.price_eur) > 0 ? ' top' : ''}">${rank}<div class="ph"><div><b>${esc(o.brand || '')} ${esc(o.name || '')}</b>${o.notes ? `<small>${esc(o.notes)}</small>` : ''}</div><span class="price">${esc(price)}</span></div>
+      return `<div class="popt${i === 0 && Number(o.price_eur) > 0 ? ' top' : ''}">${rank}<div class="ph"><div><b>${esc(title)}</b>${o.notes ? `<small>${esc(o.notes)}</small>` : ''}</div>${price ? `<span class="price">${esc(price)}</span>` : ''}</div>
         ${o.part_number ? `<div class="pn">Part no. <code>${esc(o.part_number)}</code>${o.price_text ? ' · ' + esc(o.price_text) : ''}</div>` : (o.price_text ? `<div class="pn">${esc(o.price_text)}</div>` : '')}
+        ${shipLine(o)}
         <div class="shop"><span>${esc(o.shop || '')}</span>${url ? `<a class="go" href="${esc(url)}">Open shop</a>` : `<a class="go" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(((o.brand || '') + ' ' + (o.part_number || o.name || part)).trim())}">Prices</a>`}</div></div>`;
     }).join('')}</div>` +
-    (data.tips ? `<p class="hint" style="margin-top:12px">${esc(data.tips)}</p>` : '') + extLinks(part) + srcHtml;
+    (data.tips ? `<p class="hint" style="margin-top:12px">${esc(data.tips)}</p>` : '') + UK_NOTE + extLinks(part) + srcHtml;
 }
 $('#partForm').onsubmit = e => { e.preventDefault(); findPart($('#partIn').value); };
 $('#partChips').onclick = e => { const b = e.target.closest('[data-chip]'); if (b) { $('#partIn').value = b.dataset.chip; findPart(b.dataset.chip); } };
