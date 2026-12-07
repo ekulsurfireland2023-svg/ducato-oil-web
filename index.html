@@ -459,6 +459,15 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 .gt .qe{flex-direction:column;margin-top:10px}
 .gt .qe input{font-size:15px;min-height:42px;padding:8px 10px}
 .gt .qe button{min-height:40px}
+.vsw{all:unset;cursor:pointer;flex:1;min-width:0;display:block}
+.vsw h1{font-size:22px;font-weight:700;line-height:1.1}
+.vchev{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--ok);letter-spacing:.02em}
+.vrow{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;gap:2px;padding:12px 14px;margin-top:8px;border-radius:14px;min-height:0;position:relative}
+.vrow b{font:600 16px "Space Grotesk",Inter,sans-serif}
+.vrow small{font-size:13px;color:var(--mute);font-weight:500}
+.vrow.on{border-color:rgba(31,214,196,.55);background:rgba(31,214,196,.08)}
+.vrow span{position:absolute;right:14px;top:14px;font-size:11px;font-weight:700;color:var(--ok)}
+.vrow.add b{color:#8cc9ff}
 </style>
 </head>
 <body>
@@ -466,7 +475,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 <div class="view" id="v-oil">
 <section class="dash empty" id="dash">
   <div class="wrap">
-    <div class="appbar"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fd6c4"/><stop offset="1" stop-color="#3aa8ff"/></linearGradient></defs><path d="M4 17a8 8 0 1 1 16 0" stroke="url(#mk)"/><path d="M12 17l4.5-5" stroke="#fff"/><circle cx="12" cy="17" r="1.6" fill="#fff" stroke="none"/></svg></span><div class="ttl"><h1>Ducato Service</h1><small>Fiat Ducato 2017 · 2.3 MultiJet 130</small></div><button class="gear" data-open-set type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="appbar" id="vehBar"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fd6c4"/><stop offset="1" stop-color="#3aa8ff"/></linearGradient></defs><path d="M4 17a8 8 0 1 1 16 0" stroke="url(#mk)"/><path d="M12 17l4.5-5" stroke="#fff"/><circle cx="12" cy="17" r="1.6" fill="#fff" stroke="none"/></svg></span><button type="button" class="ttl vsw" data-vehsheet><h1 id="vehTitle">Ducato Service</h1><small id="vehSub">Fiat Ducato 2017 · 2.3 MultiJet 130</small><span class="vchev">Switch vehicle ▾</span></button><button class="gear" data-open-set type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <div class="hero">
     <div class="gauge">
       <svg viewBox="8 22 284 146" aria-hidden="true">
@@ -643,12 +652,21 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
   </div>
 </div>
 
+<div class="sheet" id="vehSheet" role="dialog" aria-label="Vehicles">
+  <div class="card">
+    <h2>Your vehicles</h2>
+    <div id="vehList"></div>
+    <h2 style="margin-top:18px;font-size:19px">Add a vehicle</h2>
+    <div id="vehAdd"></div>
+    <div class="row" style="margin-top:14px"><button type="button" id="vehClose">Close</button></div>
+  </div>
+</div>
 <div id="lb" role="dialog" aria-label="Photo"><img id="lbImg" alt="Service photo"></div>
 <div id="toast" role="status"></div>
 
 <script>
 {
-const WEB_VERSION = 20;
+const WEB_VERSION = 21;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -680,13 +698,40 @@ const ITEMS = [
    tools: ['Garage job — needs engine locking tools'], parts: ['Timing belt kit (+ water pump usually)']}
 ];
 const itemById = id => ITEMS.find(i => i.id === id) || ITEMS[0];
+// ---------- vehicles (each keeps its own log, odometer, intervals, reg)
+const VEH_PRESETS = {
+  ducato: {id: 'ducato', name: 'Fiat Ducato', desc: '2017 · MWB · 2.3 MultiJet II 130', short: 'Ducato', kind: 'van',
+    parts: 'Fiat Ducato X290 van, 2017, MWB, 2.3 MultiJet II 130 hp diesel (engine code likely F1AGL411D, Euro 6)', defaults: {}},
+  v40: {id: 'v40', name: 'Volvo V40', desc: '2014 · diesel', short: 'V40', kind: 'car',
+    parts: 'Volvo V40 hatchback (2012-2019 model), 2014, diesel (D2, D3 or D4 - check the engine on the registration cert)',
+    defaults: {oil: {km: 10000, mo: 12}, fuel: {km: 30000, mo: 24}, air: {km: 30000, mo: 24}, cabin: {km: 30000, mo: 12}, brake: {km: 0, mo: 24}, belt: {km: 120000, mo: 120}}}
+};
+function loadVehicles() {
+  let v = []; try { v = JSON.parse(ls.get('vehicles', '[]')) || []; } catch (e) {}
+  if (!v.find(x => x.id === 'ducato')) v.unshift({id: 'ducato', reg: ls.get('reg', ''), vin: ls.get('vin', '')});
+  return v;
+}
+let vehicles = loadVehicles();
+let curVeh = ls.get('curVeh', 'ducato');
+if (!vehicles.find(v => v.id === curVeh)) curVeh = 'ducato';
+const vehInfo = id => Object.assign({}, VEH_PRESETS[id] || {id, name: 'Vehicle', desc: '', short: 'Vehicle', kind: 'car', parts: '', defaults: {}}, vehicles.find(v => v.id === id) || {});
+const saveVehicles = () => ls.set('vehicles', JSON.stringify(vehicles));
+const ivKey = () => curVeh === 'ducato' ? 'intervals' : 'intervals:' + curVeh;
 function loadIntervals() {
-  let o = {}; try { o = JSON.parse(ls.get('intervals', '{}')) || {}; } catch (e) {}
-  ITEMS.forEach(it => { const v = o[it.id]; it.ikm = v && v.km != null ? v.km : it.km; it.imo = v && v.mo != null ? v.mo : it.mo; });
+  let o = {}; try { o = JSON.parse(ls.get(ivKey(), '{}')) || {}; } catch (e) {}
+  const d = vehInfo(curVeh).defaults || {};
+  ITEMS.forEach(it => { const v = o[it.id] || d[it.id]; it.ikm = v && v.km != null ? v.km : it.km; it.imo = v && v.mo != null ? v.mo : it.mo; });
 }
 loadIntervals();
+const odoMap = {}, histMap = {};
+const odoKey = () => curVeh === 'ducato' ? 'odo' : 'odo:' + curVeh;
+const histKey = () => curVeh === 'ducato' ? 'odoHist' : 'odoHist:' + curVeh;
+async function saveOdo() { odoMap[curVeh] = odo; await kvSet(odoKey(), odo); }
+async function saveHist() { histMap[curVeh] = odoHist; try { await kvSet(histKey(), odoHist); } catch (e) {} }
+function useVeh(id) { curVeh = id; changes = allChanges.filter(c => (c.veh || 'ducato') === id); odo = odoMap[id] || null; odoHist = histMap[id] || (odo ? [odo] : []); loadIntervals(); }
+function withVeh(id, fn) { const prev = curVeh; useVeh(id); try { return fn(); } finally { useVeh(prev); } }
 
-let changes = [], odo = null, pending = null, loaded = false, logItem = 'oil';
+let allChanges = [], changes = [], odo = null, pending = null, loaded = false, logItem = 'oil';
 let tt;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
 function setRead(el, msg, cls) { el.textContent = msg || ''; el.className = 'readst ' + (cls || ''); el.hidden = !msg; }
@@ -1057,6 +1102,14 @@ const OFFICIAL = `<section class="card guide">
   <p class="small">Links open in your browser.</p>
 </section>`;
 function renderManual() {
+  if (curVeh !== 'ducato') {
+    const v = vehInfo(curVeh);
+    $('#manual').innerHTML = `<section class="card guide"><h2>${esc(v.name)} manuals</h2><p>The step-by-step guides in this app are written for the Fiat Ducato. For your ${esc(v.name)}, use the official owner\u2019s manual and service schedule from the maker \u2014 the service gauges and Parts finder still work for it.</p>
+      <p><a class="btn" style="width:100%;text-decoration:none;margin:6px 0" href="https://www.google.com/search?q=${encodeURIComponent(v.name + ' ' + v.desc.replace(/·/g, '') + ' owner\'s manual pdf')}">Find the ${esc(v.name)} owner\u2019s manual</a></p>
+      <p><a class="btn" style="width:100%;text-decoration:none;margin:6px 0" href="https://www.google.com/search?q=${encodeURIComponent('Haynes ' + v.name + ' ' + v.desc.replace(/·/g, ''))}">Find a Haynes guide for it</a></p>
+      <p class="small">Switch back to the Ducato (tap the vehicle name at the top) to see its full service manual.</p></section>`;
+    return;
+  }
   const toc = `<nav class="toc">${GUIDES.map(g => `<a href="#${g.id}">${g.title}</a>`).join('')}</nav>`;
   $('#manual').innerHTML = OFFICIAL + `<h2 style="margin:22px 0 10px">Quick guides (from this app)</h2><p class="small" style="margin:-4px 0 12px">Short summaries to use beside the proper manuals above. Always follow the official figures if they differ.</p>` + toc + GUIDES.map(g => `<section class="card guide" id="${g.id}"><h2>${g.title}${g.meta ? `<small>${g.meta}</small>` : ''}</h2>${g.html}</section>`).join('');
 }
@@ -1222,12 +1275,23 @@ function driveRate() {
 let lastPushed = '';
 function pushStatus() {
   if (!loaded || !(window.Android && Android.saveStatus)) return;
-  const lastRec = changes.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  const items = ITEMS.map(itemStatus).filter(s => s.last).map(s => ({
-    id: s.it.id, name: s.it.name, dueKm: s.dueKm || 0, dueDate: s.dueDate ? isoDay(s.dueDate) : '',
-    soonKm: s.it.id === 'oil' ? SOON : Math.max(SOON, Math.round(s.it.ikm * .1))
+  // Phone reminders: main vehicle uses live km estimates; other vehicles are checked by km at their last reading and by date
+  const main = withVeh('ducato', () => {
+    const lastRec = changes.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+    return {odoKm: curKm(), odoDate: odo && odo.date || (lastRec && lastRec.date) || '', rate: driveRate(),
+      items: ITEMS.map(itemStatus).filter(s => s.last).map(s => ({id: s.it.id, name: s.it.name, dueKm: s.dueKm || 0, dueDate: s.dueDate ? isoDay(s.dueDate) : '', soonKm: warnKm(s.it)}))};
+  });
+  const others = [];
+  vehicles.filter(v => v.id !== 'ducato').forEach(v => withVeh(v.id, () => {
+    const nm = vehInfo(v.id).name;
+    ITEMS.map(itemStatus).filter(s => s.last).forEach(s => {
+      let due = s.dueDate ? new Date(s.dueDate) : null;
+      if (s.kmLeft != null && s.st !== 'ok') { const d = new Date(Date.now() + (s.st === 'over' ? 0 : 10) * 864e5); if (!due || d < due) due = d; }
+      if (due) others.push({id: v.id + '_' + s.it.id, name: nm + ' ' + s.it.name, dueKm: 0, dueDate: isoDay(due), soonKm: 0});
+    });
   }));
-  const st = JSON.stringify({odoKm: curKm(), odoDate: odo && odo.date || (lastRec && lastRec.date) || '', rate: driveRate(), items});
+  main.items = main.items.concat(others);
+  const st = JSON.stringify(main);
   if (st !== lastPushed) { lastPushed = st; try { Android.saveStatus(st); } catch (e) {} }
 }
 function miniArc(pct, col) {
@@ -1276,10 +1340,10 @@ document.addEventListener('submit', async e => {
   try {
     const prev = recsFor(it.id)[0];
     let rec;
-    if (prev && prev.noDate) { rec = Object.assign({}, prev, {km}); changes = changes.map(c => c.id === prev.id ? rec : c); }
-    else { rec = {id: 'c' + Date.now(), item: it.id, km, date: today(), noDate: true, note: '', photo: null, createdAt: Date.now()}; changes.push(rec); }
+    if (prev && prev.noDate) { rec = Object.assign({}, prev, {km}); changes = changes.map(c => c.id === prev.id ? rec : c); allChanges = allChanges.map(c => c.id === prev.id ? rec : c); }
+    else { rec = {id: 'c' + Date.now(), veh: curVeh, item: it.id, km, date: today(), noDate: true, note: '', photo: null, createdAt: Date.now()}; changes.push(rec); allChanges.push(rec); }
     await dbPut(rec);
-    if (!odo || km > odo.km) { odo = {km, date: today()}; await kvSet('odo', odo); }
+    if (!odo || km > odo.km) { odo = {km, date: today()}; await saveOdo(); }
     render();
     { const due = km + it.ikm, now = curKm(); toast(due <= now ? `${it.short}: was due at ${fmt(due)} km \u2014 ${fmt(now - due)} km overdue` : `${it.short}: change at ${fmt(due)} km \u2014 ${fmt(due - now)} km to go`); }
   } catch (err) { toast('Couldn’t save — try again.'); }
@@ -1295,7 +1359,14 @@ document.addEventListener('click', e => {
   const row = b.closest('.clr'), f = row && row.querySelector('form.qe');
   if (f) { f.hidden = !f.hidden; if (!f.hidden) { const i = f.querySelector('input'); i.value = (recsFor(b.dataset.edit)[0] || {}).km || ''; i.focus(); } }
 });
-function render() { renderCluster(); renderOil(); renderService(); $('#readRow').hidden = !pending; pushStatus(); }
+function renderVeh() {
+  const v = vehInfo(curVeh);
+  $('#vehTitle').textContent = v.name;
+  $('#vehSub').textContent = v.desc + (v.reg ? ' · ' + v.reg : '');
+  document.querySelector('#v-parts .vi b').textContent = v.name;
+  document.querySelector('#v-parts .vi small').textContent = v.desc;
+}
+function render() { renderVeh(); renderCluster(); renderOil(); renderService(); $('#readRow').hidden = !pending; pushStatus(); }
 
 // ---------- photos
 async function shrink(file, max, q) {
@@ -1312,7 +1383,7 @@ async function shrink(file, max, q) {
 }
 
 // ---------- Gemini reading (through the app's native code)
-const PROMPT = 'Read the ODOMETER in this photo. It is from a 2017 Fiat Ducato van. The odometer is the total distance the van has travelled, shown in km on the instrument cluster display (often at the bottom of the centre screen, usually 5 or 6 digits, sometimes next to "km"). Do NOT give the trip meter (TRIP A / TRIP B, usually has a decimal point), range, speed, rpm, time, date or temperature. If the photo is of a service sticker or receipt instead, give the odometer reading written on it. Reply with ONLY the odometer number as plain digits, with no spaces, commas, dots or units, e.g. 118402. If no odometer is readable, reply NONE.';
+const PROMPT = 'Read the ODOMETER in this photo. It is from the owner\u2019s van or car. The odometer is the total distance the van has travelled, shown in km on the instrument cluster display (often at the bottom of the centre screen, usually 5 or 6 digits, sometimes next to "km"). Do NOT give the trip meter (TRIP A / TRIP B, usually has a decimal point), range, speed, rpm, time, date or temperature. If the photo is of a service sticker or receipt instead, give the odometer reading written on it. Reply with ONLY the odometer number as plain digits, with no spaces, commas, dots or units, e.g. 118402. If no odometer is readable, reply NONE.';
 const calls = {};
 window.__geminiDone = (id, ok, text) => { const c = calls[id]; if (!c) return; delete calls[id]; ok ? c.res(text) : c.rej(new Error(text)); };
 function gemini(model, key, b64) {
@@ -1420,9 +1491,9 @@ $('#logForm').onsubmit = async e => {
   const it = itemById($('#itemSel').value);
   const btn = $('#saveLog'); btn.disabled = true; btn.textContent = 'Saving…';
   try {
-    const rec = {id: 'c' + Date.now(), item: it.id, km, date, note, photo: pending || null, createdAt: Date.now()};
-    await dbPut(rec); changes.push(rec);
-    if (!odo || km >= odo.km) { odo = {km, date}; await kvSet('odo', odo); }
+    const rec = {id: 'c' + Date.now(), veh: curVeh, item: it.id, km, date, note, photo: pending || null, createdAt: Date.now()};
+    await dbPut(rec); changes.push(rec); allChanges.push(rec);
+    if (!odo || km >= odo.km) { odo = {km, date}; await saveOdo(); }
     closeLog();
     toast(it.ikm ? `${it.short} logged — next due at ${fmt(km + it.ikm)} km` : `${it.short} logged`);
   } catch (err) { toast('Couldn’t save — the phone may be low on space.'); }
@@ -1433,8 +1504,8 @@ $('#logForm').onsubmit = async e => {
 async function setOdo(km) {
   const lastAny = Math.max(0, ...changes.map(c => num(c.km) || 0));
   if (km < lastAny) return `That’s below a logged job (${fmt(lastAny)} km) — check the number.`;
-  odo = {km, date: today()}; await kvSet('odo', odo);
-  odoHist = odoHist.filter(o => o.date !== odo.date).concat([odo]).slice(-40); try { await kvSet('odoHist', odoHist); } catch (e) {}
+  odo = {km, date: today()}; await saveOdo();
+  odoHist = odoHist.filter(o => o.date !== odo.date).concat([odo]).slice(-40); await saveHist();
   render(); return null;
 }
 $('#odoSave').onclick = async () => {
@@ -1485,7 +1556,7 @@ document.addEventListener('click', async e => {
     return;
   }
   armed = null; d.disabled = true;
-  try { await dbDel(id); changes = changes.filter(r => r.id !== id); render(); toast('Entry deleted'); }
+  try { await dbDel(id); changes = changes.filter(r => r.id !== id); allChanges = allChanges.filter(r => r.id !== id); render(); toast('Entry deleted'); }
   catch (err) { d.disabled = false; toast('Couldn’t delete — try again.'); }
 });
 $('#lb').onclick = () => $('#lb').classList.remove('on');
@@ -1494,14 +1565,14 @@ $('#lb').onclick = () => $('#lb').classList.remove('on');
 const PART_CHIPS = ['Oil filter', 'Engine oil 0W-30', 'Fuel filter', 'Air filter', 'Cabin filter', 'Front brake pads', 'Rear brake pads', 'Wiper blades', 'Glow plugs', 'Auxiliary belt'];
 $('#partChips').innerHTML = PART_CHIPS.map(c => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
 function showVeh() {
-  const reg = ls.get('reg', ''), vin = ls.get('vin', '');
+  const v = vehInfo(curVeh), reg = v.reg || '', vin = v.vin || '';
   $('#plateNum').textContent = reg || 'ADD REG';
   $('#regIn').value = reg; $('#vinIn').value = vin;
 }
 $('#saveVeh').onclick = () => {
   const reg = $('#regIn').value.toUpperCase().replace(/[^A-Z0-9 -]/g, '').trim().slice(0, 16);
   const vin = $('#vinIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 17);
-  ls.set('reg', reg); ls.set('vin', vin); showVeh(); toast(reg ? 'Vehicle saved' : 'Registration cleared');
+  { const v = vehicles.find(x => x.id === curVeh); v.reg = reg; v.vin = vin; saveVehicles(); if (curVeh === 'ducato') { ls.set('reg', reg); ls.set('vin', vin); } } showVeh(); render(); toast(reg ? 'Vehicle saved' : 'Registration cleared');
 };
 function geminiBody(model, key, body) {
   return new Promise((res, rej) => {
@@ -1519,11 +1590,11 @@ function geminiBody(model, key, body) {
   });
 }
 function partPrompt(part) {
-  const reg = ls.get('reg', ''), vin = ls.get('vin', '');
-  return `You are an expert van parts buyer. Vehicle: Fiat Ducato X290 van, 2017, MWB, 2.3 MultiJet II 130 hp diesel (engine code likely F1AGL411D, Euro 6)` +
+  const v = vehInfo(curVeh), reg = v.reg || '', vin = v.vin || '';
+  return `You are an expert vehicle parts buyer. Vehicle: ${v.parts}` +
     (reg ? `, Irish registration ${reg}` : '') + (vin ? `, VIN ${vin}` : '') + `. The owner is in Ireland.
 Part needed: "${part}".
-Use Google Search to find CURRENT listings that a shop's own fitment data confirms for this exact van (Ducato type 250/290, 2014-on facelift, 2.3 MultiJet 130 Euro 6) - never list a part unless a search result shows it fits this model and engine from shops selling to Ireland: Irish shops first, then UK/EU shops that deliver to Ireland. Give 3 to 6 options mixing good-value and premium brands (e.g. genuine Fiat/Mopar, Bosch, Mann, Mahle, Febi, Brembo, Ferodo, TRW where relevant).
+Use Google Search to find CURRENT listings that a shop's own fitment data confirms for this exact vehicle, model year and engine - never list a part unless a search result shows it fits from shops selling to Ireland: Irish shops first, then UK/EU shops that deliver to Ireland. Give 3 to 6 options mixing good-value and premium brands (e.g. genuine Fiat/Mopar, Bosch, Mann, Mahle, Febi, Brembo, Ferodo, TRW where relevant).
 Reply with ONLY a JSON object, no other text, in this shape:
 {"part":"","fitment_note":"","options":[{"brand":"","name":"","part_number":"","price_eur":0,"price_text":"","shop":"","url":"","ships_from":"","delivery_time":"","shipping_eur":0,"extra_charges":"","total_eur":0,"notes":""}],"tips":""}
 Rules: price_eur is the item price as a number in euro (convert GBP at today's rate and say so in price_text) or null if unknown.
@@ -1541,8 +1612,8 @@ function parseJsonLoose(t) {
 }
 const httpsUrl = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : '';
 function extLinks(part) {
-  const q = encodeURIComponent('Fiat Ducato 2017 2.3 130 ' + part);
-  return `<div class="ext"><a href="https://www.google.com/search?tbm=shop&q=${q}">Google Shopping</a><a href="https://www.ebay.ie/sch/i.html?_nkw=${q}">eBay.ie</a><a href="https://www.google.com/search?q=${encodeURIComponent('site:autodoc.ie Fiat Ducato 2017 2.3 ' + part)}">Autodoc</a></div>`;
+  const q = encodeURIComponent(vehInfo(curVeh).name + ' ' + vehInfo(curVeh).desc.replace(/·/g, '') + ' ' + part);
+  return `<div class="ext"><a href="https://www.google.com/search?tbm=shop&q=${q}">Google Shopping</a><a href="https://www.ebay.ie/sch/i.html?_nkw=${q}">eBay.ie</a><a href="https://www.google.com/search?q=${encodeURIComponent('site:autodoc.ie ' + vehInfo(curVeh).name + ' ' + vehInfo(curVeh).desc.replace(/·/g, '') + ' ' + part)}">Autodoc</a></div>`;
 }
 const UK_NOTE = `<details class="more"><summary>Buying from the UK — extra charges</summary><p class="small">Since Brexit, parcels from Great Britain to Ireland can have Irish VAT (23%) added on delivery, plus a courier handling/clearance fee. Many big UK parts shops now charge Irish VAT at checkout so nothing extra is due — check before you pay. Customs duty usually doesn’t apply to parts made in the UK, but can on parts made elsewhere. Orders shipped from Northern Ireland or the EU have none of these extras.</p></details>`;
 function shipLine(o) {
@@ -1619,6 +1690,28 @@ $('#partForm').onsubmit = e => { e.preventDefault(); findPart($('#partIn').value
 $('#partChips').onclick = e => { const b = e.target.closest('[data-chip]'); if (b) { $('#partIn').value = b.dataset.chip; findPart(b.dataset.chip); } };
 showVeh();
 
+// ---------- vehicle switching
+function openVehSheet() {
+  $('#vehList').innerHTML = vehicles.map(v => { const i = vehInfo(v.id); return `<button type="button" class="vrow${v.id === curVeh ? ' on' : ''}" data-vehpick="${esc(v.id)}"><b>${esc(i.name)}</b><small>${esc(i.desc)}${i.reg ? ' · ' + esc(i.reg) : ''}</small>${v.id === curVeh ? '<span>Current</span>' : ''}</button>`; }).join('');
+  const missing = Object.keys(VEH_PRESETS).filter(id => !vehicles.find(v => v.id === id));
+  $('#vehAdd').innerHTML = missing.length ? missing.map(id => `<button type="button" class="vrow add" data-vehadd="${id}"><b>+ ${esc(VEH_PRESETS[id].name)}</b><small>${esc(VEH_PRESETS[id].desc)}</small></button>`).join('') : '<p class="small">Ask Claude to add any other vehicle.</p>';
+  $('#vehSheet').classList.add('on');
+}
+const closeVehSheet = () => $('#vehSheet').classList.remove('on');
+$('#vehClose').onclick = closeVehSheet;
+$('#vehSheet').onclick = e => { if (e.target.id === 'vehSheet') closeVehSheet(); };
+function switchVeh(id) {
+  useVeh(id); ls.set('curVeh', id); lastHead = '';
+  closeVehSheet(); showVeh(); renderManual(); render(); window.scrollTo(0, 0);
+  toast('Now showing ' + vehInfo(id).name);
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-vehsheet]')) { openVehSheet(); return; }
+  const p = e.target.closest('[data-vehpick]'); if (p) { switchVeh(p.dataset.vehpick); return; }
+  const a = e.target.closest('[data-vehadd]');
+  if (a) { vehicles.push({id: a.dataset.vehadd, reg: '', vin: ''}); saveVehicles(); odoMap[a.dataset.vehadd] = null; histMap[a.dataset.vehadd] = []; switchVeh(a.dataset.vehadd); }
+});
+
 // ---------- tabs
 let tab = 'oil';
 function go(t) {
@@ -1658,8 +1751,8 @@ $('#saveSet').onclick = () => {
     const km = num($(`[data-ivkm="${it.id}"]`).value), mo = num($(`[data-ivmo="${it.id}"]`).value);
     iv[it.id] = {km: km || 0, mo: mo || 0};
   });
-  ITEMS.forEach(it => { if (!iv[it.id].km && !iv[it.id].mo) iv[it.id] = {km: it.km, mo: it.mo}; });
-  ls.set('intervals', JSON.stringify(iv));
+  ITEMS.forEach(it => { if (!iv[it.id].km && !iv[it.id].mo) { const d = (vehInfo(curVeh).defaults || {})[it.id]; iv[it.id] = d || {km: it.km, mo: it.mo}; } });
+  ls.set(ivKey(), JSON.stringify(iv));
   try { if (window.Android && Android.setUpdateUrl) Android.setUpdateUrl($('#updUrl').value.trim()); } catch (e) {}
   loadIntervals();
   closeSet(); render();
@@ -1685,10 +1778,14 @@ setVer();
 (async () => {
   try {
     idb = await openDb();
-    changes = ((await dbAll()) || []).map(c => c.item ? c : Object.assign({}, c, {item: 'oil'}));
-    odo = (await kvGet('odo')) || null;
-    odoHist = (await kvGet('odoHist')) || (odo ? [odo] : []);
-    if (odo && !num(odo.km)) odo = null;
+    allChanges = ((await dbAll()) || []).map(c => Object.assign({}, c, {item: c.item || 'oil', veh: c.veh || 'ducato'}));
+    for (const v of vehicles) {
+      const k = v.id === 'ducato' ? '' : ':' + v.id;
+      const o = (await kvGet('odo' + k)) || null;
+      odoMap[v.id] = o && num(o.km) ? o : null;
+      histMap[v.id] = (await kvGet('odoHist' + k)) || (odoMap[v.id] ? [odoMap[v.id]] : []);
+    }
+    useVeh(curVeh);
   } catch (e) { toast('Couldn’t open the saved log on this phone.'); }
   loaded = true; render();
 })();
