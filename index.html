@@ -398,6 +398,9 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 .sc{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#cfe0ea}
 .sc.gb{border-color:rgba(255,176,32,.45);color:#ffd28a}
 .xc{margin-top:8px;font-size:12.5px;line-height:1.4;color:#ffd28a;background:rgba(255,176,32,.07);border:1px solid rgba(255,176,32,.25);border-radius:10px;padding:7px 9px}
+#status[data-log]{cursor:pointer;color:#04161a;background:linear-gradient(135deg,var(--ok),var(--ok2));border:0;box-shadow:0 6px 20px rgba(31,214,196,.3)}
+#status[data-log]::before{background:#04161a;box-shadow:none}
+.drums.idle{font-size:clamp(28px,9vw,40px)!important;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -586,7 +589,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 16;
+const WEB_VERSION = 17;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1043,6 +1046,10 @@ function renderInsight() {
   el.innerHTML = `<p id="aiHead">${head}</p>${rows}` + (missing.length ? `<p class="small" style="margin:10px 0 0">Not tracked yet: ${esc(missing.map(s => s.it.short).join(', '))} — log them in the Service tab.</p>` : '');
 }
 
+function fitDrums() {
+  const d = $('#drums'); const n = d.textContent.length;
+  d.style.fontSize = d.classList.contains('idle') ? '' : n >= 7 ? 'clamp(54px,17vw,84px)' : n >= 6 ? 'clamp(62px,20vw,98px)' : '';
+}
 function renderOil() {
   renderInsight(); typeHead();
   const c = oilCalc(), dash = $('#dash');
@@ -1054,8 +1061,19 @@ function renderOil() {
     dash.classList.add('empty');
     $('#gFill').setAttribute('stroke-dasharray', '0 100');
     $('#needle').style.transform = 'rotate(-90deg)';
-    $('#drums').innerHTML = '<span class="d">' + (loaded ? 'Ready to scan' : 'Loading') + '</span>'; $('#drums').classList.add('idle'); $('#readSub').textContent = loaded ? 'No oil change logged yet' : '';
-    $('#status').textContent = loaded ? 'Waiting for your first log' : 'Loading…';
+    const dr = $('#drums');
+    if (loaded && odo && num(odo.km)) {
+      // No oil change yet: show the odometer reading itself, big, and prompt to log the last oil change
+      dr.classList.remove('idle');
+      dr.innerHTML = fmt(odo.km).split('').map(ch => /\d/.test(ch) ? `<span class="d">${ch}</span>` : `<span class="c">${esc(ch)}</span>`).join('');
+      $('#readSub').textContent = 'km on the odometer';
+      $('#status').textContent = 'Tap to log your last oil change';
+      $('#status').dataset.log = 'oil';
+    } else {
+      dr.innerHTML = '<span class="d">' + (loaded ? 'Ready to scan' : 'Loading') + '</span>'; dr.classList.add('idle'); $('#readSub').textContent = loaded ? 'Scan the dash to start' : '';
+      $('#status').textContent = loaded ? 'Waiting for your first scan' : 'Loading…';
+      delete $('#status').dataset.log;
+    }
     $('#facts').hidden = $('#pace').hidden = $('#warn').hidden = true;
     $('#odoHint').textContent = odo ? `Last reading ${fmt(odo.km)} km on ${fdate(odo.date)}.` : 'Log your last oil change first — then keep this updated to see the km left.';
   } else {
@@ -1065,6 +1083,7 @@ function renderOil() {
     $('#gFill').setAttribute('stroke-dasharray', `${pct.toFixed(2)} 100`);
     $('#needle').style.transform = `rotate(${(-90 + pct * 1.8).toFixed(2)}deg)`;
     { const a = Math.PI - pct / 100 * Math.PI; $('#gDot').setAttribute('cx', (150 + 120 * Math.cos(a)).toFixed(1)); $('#gDot').setAttribute('cy', (160 - 120 * Math.sin(a)).toFixed(1)); }
+    delete $('#status').dataset.log;
     $('#drums').classList.remove('idle'); $('#readSub').textContent = c.left <= 0 ? 'km overdue' : 'km to next oil change';
     $('#drums').innerHTML = (c.left < 0 ? '<span class="c">+</span>' : '') + fmt(Math.abs(c.left)).split('').map(ch => /\d/.test(ch) ? `<span class="d">${ch}</span>` : `<span class="c">${esc(ch)}</span>`).join('');
     $('#status').textContent = st === 'over' ? 'Overdue — change it now' : st === 'soon' ? 'Due soon — book it in' : 'On schedule';
@@ -1084,6 +1103,7 @@ function renderOil() {
     $('#odoHint').textContent = odo && odo.km >= c.last.km && odo.date ? `Last reading ${fmt(odo.km)} km on ${fdate(odo.date)}.` : 'Snap the dash now and then to keep the countdown accurate.';
   }
   const h = $('#hist');
+  fitDrums();
   h.innerHTML = c.list.length ? histRows(c.list) : `<li style="display:block"><p class="empty-h">${loaded ? 'No oil changes logged yet.' : 'Loading…'}</p></li>`;
 }
 
@@ -1308,7 +1328,8 @@ async function onOdoPhoto(e) {
     const bad = await setOdo(km);
     if (bad) { setRead(st, `Read ${fmt(km)} km. ` + bad, 'bad'); return; }
     $('#odoKm').value = '';
-    setRead(st, `Read ${fmt(km)} km and updated all countdowns. Wrong? Type the right number below.`, 'good');
+    setRead(st, recsFor('oil').length ? `Read ${fmt(km)} km and updated all countdowns. Wrong? Type the right number below.` : `Read ${fmt(km)} km \u2014 it\u2019s now shown at the top. Next, log your last oil change so the countdown can start.`, 'good');
+    window.scrollTo({top: 0, behavior: 'smooth'});
   } catch (err) { readErr(err, st); }
 }
 $('#odoCam').onchange = onOdoPhoto;
