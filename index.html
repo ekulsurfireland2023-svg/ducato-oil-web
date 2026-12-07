@@ -283,6 +283,89 @@ details.more summary{color:var(--mute)}
 .callout.warn2{background:rgba(255,77,94,.1);color:#ffb3ba}
 a.btn{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.insight::after,.readst.busy::after,.insight h3 .live::before{animation:none}}
+
+/* =================== v4: AI cockpit =================== */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+body::after{content:"";position:fixed;z-index:-2;pointer-events:none;width:120vw;height:70vh;left:-10vw;top:-25vh;
+  background:radial-gradient(40% 50% at 30% 50%,rgba(31,214,196,.18),transparent 70%),radial-gradient(40% 50% at 75% 40%,rgba(58,168,255,.18),transparent 70%);
+  filter:blur(30px);animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate3d(6vw,4vh,0) scale(1.1)}}
+.gcard,.card,.hero,.insight{background:linear-gradient(180deg,rgba(18,24,31,.92),rgba(12,16,21,.92)) padding-box,
+  linear-gradient(140deg,rgba(31,214,196,.45),rgba(255,255,255,.06) 35%,rgba(255,255,255,.04) 65%,rgba(58,168,255,.4)) border-box;
+  border:1px solid transparent}
+.hero{padding:6px 16px 18px;border-radius:28px}
+.hero::before{opacity:.9}
+.gauge{max-width:340px;margin:10px auto 0;position:relative}
+#gTicks2 line{stroke:rgba(255,255,255,.12)}
+.dash.ok #gFill{stroke:url(#gArc)}
+#gDot{transition:cx 1.2s cubic-bezier(.2,.8,.2,1),cy 1.2s cubic-bezier(.2,.8,.2,1)}
+.dash.empty #gDot,.dash:not(.empty) #gSpin{display:none}
+#gSpin{animation:sweep 2.6s linear infinite}
+@keyframes sweep{from{stroke-dashoffset:16}to{stroke-dashoffset:-100}}
+.gauge text{display:none}
+.read{margin-top:-104px;position:relative;text-align:center}
+.drums .d{background:linear-gradient(180deg,#fff 30%,#a9e9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.drums.idle{font-size:30px;letter-spacing:.02em}
+.drums.idle .d{background:linear-gradient(90deg,#8ff0e4,#8cc9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.unit{display:inline-block}
+.dash.empty .unit{display:none}
+.read .sub{display:block;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.status{margin-top:34px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.qa .q{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;min-height:76px;justify-content:center;text-align:center}
+.qa .q svg{width:22px;height:22px;color:var(--ok)}
+.qa .q:active{transform:scale(.97)}
+/* AI assistant panel */
+.insight{padding:16px 16px 14px}
+.insight::after{opacity:.6}
+.ai-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.orb{width:34px;height:34px;border-radius:50%;flex:none;position:relative;background:conic-gradient(from 0deg,#1fd6c4,#3aa8ff,#7be0ff,#1fd6c4);animation:spin 6s linear infinite;box-shadow:0 0 18px rgba(58,168,255,.45)}
+.orb::after{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1b2a36,#0b1117 70%)}
+.orb i{position:absolute;inset:11px;border-radius:50%;z-index:1;background:radial-gradient(circle,#bff6ff,#3aa8ff 70%);animation:breathe 2.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(.7);opacity:.7}}
+.ai-h b{display:block;font:600 15px "Space Grotesk",Inter,sans-serif;color:#fff}
+.ai-h small{display:block;font-size:12px;color:var(--mute)}
+.ai-h .live{margin-left:auto;font-size:11px;font-weight:600;color:var(--ok);display:flex;align-items:center;gap:6px;letter-spacing:.04em}
+.ai-h .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2s ease-in-out infinite}
+.insight h3{display:none}
+.caret::after{content:"";display:inline-block;width:2px;height:1em;background:var(--ok);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* Parts */
+.veh{display:flex;align-items:center;gap:14px}
+.plate{flex:none;display:flex;align-items:stretch;border-radius:8px;overflow:hidden;border:2px solid #111;background:#fff;color:#111;box-shadow:0 4px 18px rgba(0,0,0,.35);min-height:44px}
+.plate .eu{background:#0b3d91;color:#ffd34d;font:700 10px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 5px;gap:1px}
+.plate .eu span{color:#fff;font-size:11px}
+.plate .num{font:700 20px "Space Grotesk",Inter,sans-serif;letter-spacing:.04em;padding:8px 12px;align-self:center;white-space:nowrap}
+.veh .vi b{display:block;font:600 16px "Space Grotesk",Inter,sans-serif}
+.veh .vi small{color:var(--mute);font-size:13px}
+.chips2{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.chips2 button{min-height:36px;padding:6px 12px;font-size:13px;border-radius:999px}
+.searchbox{display:flex;gap:8px;align-items:stretch}
+.searchbox input{flex:1;margin-top:0}
+.searchbox button{flex:none;padding:0 18px}
+.pres{display:grid;gap:10px;margin-top:12px}
+.popt{border:1px solid var(--line);border-radius:18px;padding:14px;background:rgba(255,255,255,.03)}
+.popt .ph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.popt .ph b{font:600 16px "Space Grotesk",Inter,sans-serif;display:block}
+.popt .ph small{color:var(--mute);font-size:13px}
+.price{font:700 22px "Space Grotesk",Inter,sans-serif;white-space:nowrap;background:linear-gradient(90deg,#8ff0e4,#8cc9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.popt .pn{font-size:13px;color:var(--mute);margin-top:6px}
+.popt .pn code{color:#cfe9ff;font-size:13px}
+.popt .shop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.popt .shop span{font-size:14px;font-weight:600}
+a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:600 14px Inter,sans-serif;padding:9px 14px;border-radius:12px;background:linear-gradient(135deg,var(--ok),var(--ok2));color:#04161a}
+.srcs{margin-top:12px;font-size:13px;color:var(--mute)}
+.srcs a{color:#8cc9ff;text-decoration:none;display:block;padding:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ext{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.ext a{text-decoration:none;text-align:center;font:600 13px Inter,sans-serif;color:var(--ink);padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.thinking{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid rgba(58,168,255,.3);background:rgba(58,168,255,.06);margin-top:12px;color:#bfefff;font-size:14px}
+.thinking .orb{width:28px;height:28px}
+.nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nav button{font-size:11.5px}
+@media(prefers-reduced-motion:reduce){body::after,.orb,.orb i,#gSpin,.caret::after{animation:none}}
 </style>
 </head>
 <body>
@@ -294,8 +377,12 @@ a.btn{color:var(--ink)}
     <div class="hero">
     <div class="gauge">
       <svg viewBox="0 0 300 175" aria-hidden="true">
+        <defs><linearGradient id="gArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1fd6c4"/><stop offset="1" stop-color="#3aa8ff"/></linearGradient></defs>
+        <path d="M14 160A136 136 0 0 1 286 160" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1" stroke-dasharray="1 5"/>
         <path d="M30 160A120 120 0 0 1 270 160" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16" stroke-linecap="round" pathLength="100"/>
         <path id="gFill" class="fill" d="M30 160A120 120 0 0 1 270 160" fill="none" stroke="var(--st)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="filter:drop-shadow(0 0 8px var(--st))"/>
+        <path id="gSpin" d="M30 160A120 120 0 0 1 270 160" fill="none" stroke="url(#gArc)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="16 100" style="filter:drop-shadow(0 0 8px #3aa8ff)"/>
+        <circle id="gDot" cx="30" cy="160" r="6" fill="#fff" style="filter:drop-shadow(0 0 8px #bff6ff)"/>
         <g id="ticks" stroke="rgba(255,255,255,.22)" stroke-width="1.6"></g>
         <text x="30" y="175" fill="#9aa3ab" font-size="12" text-anchor="middle" font-family="Barlow,sans-serif">0</text>
         <text x="270" y="175" fill="#9aa3ab" font-size="12" text-anchor="middle" font-family="Barlow,sans-serif" id="gMax">10k</text>
@@ -303,19 +390,21 @@ a.btn{color:var(--ink)}
         <circle cx="150" cy="160" r="7" fill="#0b0f13" stroke="var(--st)" stroke-width="2.5"/>
       </svg>
     </div>
-    <div class="read">
+    <div class="read" id="readBox">
       <div><span class="drums" id="drums"><span class="d">–</span></span><span class="unit">km</span></div>
+      <span class="sub" id="readSub">to next oil change</span>
       <div class="status" id="status">Loading…</div>
     </div>
     <div class="facts" id="facts" hidden></div>
     <p class="pace" id="pace" hidden></p>
     <p class="warn" id="warn" hidden></p>
+    <div class="qa"><label class="q" for="odoCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 12h8"/></svg>Scan odometer</label><button type="button" class="q" data-log="oil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Log service</button><button type="button" class="q" data-tab="parts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>Find parts</button></div>
     </div>
   </div>
 </section>
 
 <main class="wrap">
-  <section class="insight" id="insight"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Service insight<span class="live">Live</span></h3><div id="insightBody"></div></section>
+  <section class="insight" id="insight"><div class="ai-h"><span class="orb"><i></i></span><div><b>Ducato AI</b><small>Service assistant</small></div><span class="live">Live</span></div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Service insight<span class="live">Live</span></h3><div id="insightBody"></div></section>
   <p class="readst bad" id="keyNote" hidden>Add your free Gemini key in <button type="button" data-open-set style="min-height:0;padding:2px 8px;font-size:15px">Settings</button> so photos can read the km for you.</p>
 
   <div class="card" id="odoCard" hidden>
@@ -356,6 +445,32 @@ a.btn{color:var(--ink)}
 </div>
 
 <!-- ============ MANUAL ============ -->
+<div class="view" id="v-parts" hidden>
+<section class="phead">
+  <div class="wrap">
+    <div class="appbar"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#1fd6c4" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg></span><div class="ttl"><h1>Parts finder</h1><small>AI searches live prices for your van</small></div><button class="gear" data-open-set type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  </div>
+</section>
+<main class="wrap">
+  <section class="card">
+    <div class="veh"><div class="plate"><div class="eu">&#9733;<span>IRL</span></div><div class="num" id="plateNum">ADD REG</div></div>
+      <div class="vi"><b>Fiat Ducato 2017</b><small>MWB · 2.3 MultiJet II 130</small></div></div>
+    <div class="row" style="margin-top:14px">
+      <label class="f">Registration<input type="text" id="regIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. 171-C-12345"></label>
+      <label class="f">VIN (optional, better matches)<input type="text" id="vinIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="17 characters, on the V5/log book"></label>
+    </div>
+    <button type="button" id="saveVeh" style="margin-top:10px;width:100%">Save vehicle</button>
+  </section>
+  <section class="card">
+    <h2>What do you need?</h2>
+    <form class="searchbox" id="partForm"><input type="text" id="partIn" placeholder="e.g. front brake pads" autocomplete="off"><button type="submit" class="pri" id="partGo">Search</button></form>
+    <div class="chips2" id="partChips"></div>
+    <div id="partOut"></div>
+  </section>
+  <p class="small" style="text-align:center">Prices and stock change — always confirm fitment with your reg on the shop’s site before buying.</p>
+</main>
+</div>
+
 <div class="view" id="v-man" hidden>
 <section class="phead">
   <div class="wrap">
@@ -370,6 +485,7 @@ a.btn{color:var(--ink)}
 <nav class="nav" aria-label="Sections">
   <button type="button" data-tab="oil" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.5"/></svg>Oil</button>
   <button type="button" data-tab="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></svg>Service</button>
+  <button type="button" data-tab="parts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>Parts</button>
   <button type="button" data-tab="man"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M4 20.5A1.5 1.5 0 0 0 5.5 22H20v-3"/><path d="M9 8h7M9 12h5"/></svg>Manual</button>
 </nav>
 
@@ -438,7 +554,7 @@ a.btn{color:var(--ink)}
 
 <script>
 {
-const WEB_VERSION = 8;
+const WEB_VERSION = 9;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -862,6 +978,14 @@ function histRows(list) {
   }).join('');
 }
 
+let lastHead = '';
+function typeHead() {
+  const p = document.getElementById('aiHead'); if (!p) return;
+  const html = p.innerHTML; if (html === lastHead) return; lastHead = html;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const full = p.textContent; let i = 0; p.textContent = ''; p.classList.add('caret');
+  const t = setInterval(() => { i += 2; p.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(t); p.innerHTML = html; p.classList.remove('caret'); } }, 18);
+}
 function renderInsight() {
   const el = $('#insightBody');
   if (!loaded) { el.innerHTML = '<p>Loading your service data…</p>'; return; }
@@ -884,11 +1008,11 @@ function renderInsight() {
     return `<div class="irow" style="--c:${col[s.st]}"><i class="dot"></i><b>${esc(s.it.short)}</b><span>${esc(when)}</span></div>`;
   }).join('');
   const missing = ss.filter(s => !s.last && ['fuel', 'air', 'cabin'].includes(s.it.id));
-  el.innerHTML = `<p>${head}</p>${rows}` + (missing.length ? `<p class="small" style="margin:10px 0 0">Not tracked yet: ${esc(missing.map(s => s.it.short).join(', '))} — log them in the Service tab.</p>` : '');
+  el.innerHTML = `<p id="aiHead">${head}</p>${rows}` + (missing.length ? `<p class="small" style="margin:10px 0 0">Not tracked yet: ${esc(missing.map(s => s.it.short).join(', '))} — log them in the Service tab.</p>` : '');
 }
 
 function renderOil() {
-  renderInsight();
+  renderInsight(); typeHead();
   const c = oilCalc(), dash = $('#dash');
   dash.className = 'dash';
   $('#gMax').textContent = c.INT >= 1000 ? Math.round(c.INT / 1000) + 'k' : String(c.INT);
@@ -898,8 +1022,8 @@ function renderOil() {
     dash.classList.add('empty');
     $('#gFill').setAttribute('stroke-dasharray', '0 100');
     $('#needle').style.transform = 'rotate(-90deg)';
-    $('#drums').innerHTML = '<span class="d">–</span>';
-    $('#status').textContent = loaded ? 'Log your last oil & filter change to start the countdown' : 'Loading…';
+    $('#drums').innerHTML = '<span class="d">' + (loaded ? 'Ready to scan' : 'Loading') + '</span>'; $('#drums').classList.add('idle'); $('#readSub').textContent = loaded ? 'No oil change logged yet' : '';
+    $('#status').textContent = loaded ? 'Waiting for your first log' : 'Loading…';
     $('#facts').hidden = $('#pace').hidden = $('#warn').hidden = true;
     $('#odoHint').textContent = odo ? `Last reading ${fmt(odo.km)} km on ${fdate(odo.date)}.` : 'Log your last oil change first — then keep this updated to see the km left.';
   } else {
@@ -908,9 +1032,10 @@ function renderOil() {
     dash.classList.add(st);
     $('#gFill').setAttribute('stroke-dasharray', `${pct.toFixed(2)} 100`);
     $('#needle').style.transform = `rotate(${(-90 + pct * 1.8).toFixed(2)}deg)`;
+    { const a = Math.PI - pct / 100 * Math.PI; $('#gDot').setAttribute('cx', (150 + 120 * Math.cos(a)).toFixed(1)); $('#gDot').setAttribute('cy', (160 - 120 * Math.sin(a)).toFixed(1)); }
+    $('#drums').classList.remove('idle'); $('#readSub').textContent = c.left <= 0 ? 'km overdue' : 'km to next oil change';
     $('#drums').innerHTML = (c.left < 0 ? '<span class="c">+</span>' : '') + fmt(Math.abs(c.left)).split('').map(ch => /\d/.test(ch) ? `<span class="d">${ch}</span>` : `<span class="c">${esc(ch)}</span>`).join('');
-    $('#status').textContent = st === 'over' ? `Overdue by ${fmt(-c.left)} km — change the oil & filter now`
-      : st === 'soon' ? 'km left — time to book it in' : 'km to the next oil & filter change';
+    $('#status').textContent = st === 'over' ? 'Overdue — change it now' : st === 'soon' ? 'Due soon — book it in' : 'On schedule';
     $('#facts').hidden = false;
     $('#facts').innerHTML = [
       ['Change due at', fmt(c.due) + ' km', ''],
@@ -1180,11 +1305,108 @@ document.addEventListener('click', async e => {
 });
 $('#lb').onclick = () => $('#lb').classList.remove('on');
 
+// ---------- Parts finder (Gemini with live Google Search)
+const PART_CHIPS = ['Oil filter', 'Engine oil 0W-30', 'Fuel filter', 'Air filter', 'Cabin filter', 'Front brake pads', 'Rear brake pads', 'Wiper blades', 'Glow plugs', 'Auxiliary belt'];
+$('#partChips').innerHTML = PART_CHIPS.map(c => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+function showVeh() {
+  const reg = ls.get('reg', ''), vin = ls.get('vin', '');
+  $('#plateNum').textContent = reg || 'ADD REG';
+  $('#regIn').value = reg; $('#vinIn').value = vin;
+}
+$('#saveVeh').onclick = () => {
+  const reg = $('#regIn').value.toUpperCase().replace(/[^A-Z0-9 -]/g, '').trim().slice(0, 16);
+  const vin = $('#vinIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 17);
+  ls.set('reg', reg); ls.set('vin', vin); showVeh(); toast(reg ? 'Vehicle saved' : 'Registration cleared');
+};
+function geminiBody(model, key, body) {
+  return new Promise((res, rej) => {
+    if (window.Android && Android.geminiRaw) {
+      const id = 'p' + Date.now() + Math.random().toString(36).slice(2);
+      calls[id] = {res: t => { try { res(JSON.parse(t)); } catch (e) { rej(new Error('bad response')); } }, rej};
+      setTimeout(() => { if (calls[id]) { delete calls[id]; rej(new Error('network: timed out')); } }, 120000);
+      Android.geminiRaw(id, key, model, JSON.stringify(body));
+    } else {
+      fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': key}, body: JSON.stringify(body)
+      }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status + ': ' + (j.error && j.error.message || 'HTTP ' + r.status)); res(j); })
+        .catch(e => rej(e instanceof Error ? e : new Error('network: ' + e)));
+    }
+  });
+}
+function partPrompt(part) {
+  const reg = ls.get('reg', ''), vin = ls.get('vin', '');
+  return `You are an expert van parts buyer. Vehicle: Fiat Ducato X290 van, 2017, MWB, 2.3 MultiJet II 130 hp diesel (engine code likely F1AGL411D, Euro 6)` +
+    (reg ? `, Irish registration ${reg}` : '') + (vin ? `, VIN ${vin}` : '') + `. The owner is in Ireland.
+Part needed: "${part}".
+Use Google Search to find CURRENT listings that fit this exact van from shops selling to Ireland: Irish shops first, then UK/EU shops that deliver to Ireland. Give 3 to 6 options mixing good-value and premium brands (e.g. genuine Fiat/Mopar, Bosch, Mann, Mahle, Febi, Brembo, Ferodo, TRW where relevant).
+Reply with ONLY a JSON object, no other text, in this shape:
+{"part":"","fitment_note":"","options":[{"brand":"","name":"","part_number":"","price_eur":0,"price_text":"","shop":"","url":"","notes":""}],"tips":""}
+Rules: price_eur is a number in euro (convert GBP at today's rate and say so in price_text) or null if unknown. Only use URLs you actually found in search results. Mention in notes anything to check (e.g. ABS sensor, wheel size, VIN-dependent versions). Keep notes short.`;
+}
+function parseJsonLoose(t) {
+  t = String(t || '').replace(/```json|```/g, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; }
+}
+const httpsUrl = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : '';
+function extLinks(part) {
+  const q = encodeURIComponent('Fiat Ducato 2017 2.3 130 ' + part);
+  return `<div class="ext"><a href="https://www.google.com/search?tbm=shop&q=${q}">Google Shopping</a><a href="https://www.ebay.ie/sch/i.html?_nkw=${q}">eBay.ie</a><a href="https://www.google.com/search?q=${encodeURIComponent('site:autodoc.ie Fiat Ducato 2017 2.3 ' + part)}">Autodoc</a></div>`;
+}
+let partBusy = false;
+async function findPart(part) {
+  part = String(part || '').trim().slice(0, 120);
+  if (!part || partBusy) return;
+  const out = $('#partOut');
+  const key = ls.get('gemKey', '').trim();
+  if (!key) { out.innerHTML = `<p class="readst bad">Add your Gemini key in Settings (gear icon) to search for parts.</p>` + extLinks(part); return; }
+  partBusy = true; $('#partGo').disabled = true;
+  out.innerHTML = `<div class="thinking"><span class="orb"><i></i></span><span id="thinkTxt">Searching shops for ${esc(part)}…</span></div>`;
+  const steps = ['Matching parts to your Ducato…', 'Checking Irish and UK shops…', 'Comparing prices…'];
+  let si = 0; const tick = setInterval(() => { const el = $('#thinkTxt'); if (el) el.textContent = steps[si++ % steps.length]; }, 2600);
+  const body = {contents: [{parts: [{text: partPrompt(part)}]}], tools: [{google_search: {}}], generationConfig: {temperature: 0.2}};
+  const first = ls.get('gemModel', '') || DEF_MODEL;
+  const models = [first, ...BACKUP_MODELS.filter(m => m !== first)];
+  let j = null, err = null;
+  for (const m of models) {
+    try { j = await geminiBody(m, key, body); err = null; break; }
+    catch (e) { err = e; if (!/^(404|429|500|502|503|504)/.test(e.message) && !/overload|high demand/i.test(e.message)) break; await new Promise(r => setTimeout(r, 800)); }
+  }
+  clearInterval(tick); partBusy = false; $('#partGo').disabled = false;
+  if (!j) {
+    const m = String(err && err.message || '');
+    const why = /^429/.test(m) ? 'Gemini’s free limit is used up for now — try again shortly.' : /^(500|502|503|504)/.test(m) ? 'Google’s servers are busy — try again in a minute.' : /^network/.test(m) ? 'No internet connection.' : /^(400|401|403)/.test(m) ? 'Gemini didn’t accept the request (' + m.slice(0, 80) + ').' : 'Search failed (' + m.slice(0, 80) + ').';
+    out.innerHTML = `<p class="readst bad">${esc(why)} You can also search these shops directly:</p>` + extLinks(part); return;
+  }
+  const cand = (j.candidates || [])[0] || {};
+  const text = ((cand.content || {}).parts || []).map(p => p.text || '').join('');
+  const data = parseJsonLoose(text);
+  const chunks = ((cand.groundingMetadata || {}).groundingChunks || []).map(c => c.web).filter(w => w && httpsUrl(w.uri)).slice(0, 8);
+  const srcHtml = chunks.length ? `<div class="srcs"><b>Sources checked</b>${chunks.map(w => `<a href="${esc(w.uri)}">${esc(w.title || w.uri)}</a>`).join('')}</div>` : '';
+  if (!data || !Array.isArray(data.options) || !data.options.length) {
+    out.innerHTML = `<p class="readst bad">I couldn’t pull clear listings for that one. Try wording it differently, or search these shops directly:</p>` + extLinks(part) + srcHtml; return;
+  }
+  const opts = data.options.slice(0, 6).sort((a, b) => (Number(a.price_eur) || 1e9) - (Number(b.price_eur) || 1e9));
+  out.innerHTML = (data.fitment_note ? `<p class="readst good">${esc(data.fitment_note)}</p>` : '') +
+    `<div class="pres">${opts.map(o => {
+      const price = Number(o.price_eur) > 0 ? '€' + Number(o.price_eur).toFixed(2) : (o.price_text ? '' : 'Price on site');
+      const url = httpsUrl(o.url);
+      return `<div class="popt"><div class="ph"><div><b>${esc(o.brand || '')} ${esc(o.name || '')}</b>${o.notes ? `<small>${esc(o.notes)}</small>` : ''}</div><span class="price">${esc(price)}</span></div>
+        ${o.part_number ? `<div class="pn">Part no. <code>${esc(o.part_number)}</code>${o.price_text ? ' · ' + esc(o.price_text) : ''}</div>` : (o.price_text ? `<div class="pn">${esc(o.price_text)}</div>` : '')}
+        <div class="shop"><span>${esc(o.shop || '')}</span>${url ? `<a class="go" href="${esc(url)}">Open shop</a>` : ''}</div></div>`;
+    }).join('')}</div>` +
+    (data.tips ? `<p class="hint" style="margin-top:12px">${esc(data.tips)}</p>` : '') + extLinks(part) + srcHtml;
+}
+$('#partForm').onsubmit = e => { e.preventDefault(); findPart($('#partIn').value); };
+$('#partChips').onclick = e => { const b = e.target.closest('[data-chip]'); if (b) { $('#partIn').value = b.dataset.chip; findPart(b.dataset.chip); } };
+showVeh();
+
 // ---------- tabs
 let tab = 'oil';
 function go(t) {
   tab = t;
-  ['oil', 'svc', 'man'].forEach(k => { $('#v-' + k).hidden = k !== t; });
+  ['oil', 'svc', 'parts', 'man'].forEach(k => { $('#v-' + k).hidden = k !== t; });
   $$('.nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   window.scrollTo(0, 0);
 }
