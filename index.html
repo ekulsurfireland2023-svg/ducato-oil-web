@@ -401,6 +401,25 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 #status[data-log]{cursor:pointer;color:#04161a;background:linear-gradient(135deg,var(--ok),var(--ok2));border:0;box-shadow:0 6px 20px rgba(31,214,196,.3)}
 #status[data-log]::before{background:#04161a;box-shadow:none}
 .drums.idle{font-size:clamp(28px,9vw,40px)!important;white-space:nowrap}
+.cluster{padding:16px 14px}
+.clh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.clh h2{margin:0}
+.clh span{font-size:13px;color:var(--mute)}.clh b{color:#fff;font-weight:600}
+.clr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px;min-height:0;font-weight:400}
+.clr:first-child{border-top:0}
+.clr .arc{position:relative;width:96px}
+.clr .arc svg{display:block;width:100%;height:auto}
+.clr .an{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:700 19px "Space Grotesk",Inter,sans-serif;color:#fff}
+.clr.over .an{color:var(--over)}
+.clr .ci{display:flex;flex-direction:column;gap:2px;min-width:0}
+.clr .ci b{font:600 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.clr .ci strong{font:700 24px/1.1 "Space Grotesk",Inter,sans-serif;color:var(--c,#fff)}
+.clr.ok .ci strong{color:#fff}
+.clr .ci small{font-size:13px;color:var(--mute);line-height:1.35}
+.clr .ci small b{all:unset;color:#fff;font-weight:600}
+.clr .ci em{font-style:normal;font-size:13px;color:var(--ok);margin-top:2px}
+.clr .ci em.w{color:var(--soon)}
+.clr.none .ci em{color:#8cc9ff}
 </style>
 </head>
 <body>
@@ -439,6 +458,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 </section>
 
 <main class="wrap">
+  <section class="card cluster" id="cluster"><div class="clh"><h2>Service gauges</h2><span id="clNow"></span></div><div id="clRows"></div></section>
   <section class="insight" id="insight"><div class="ai-h"><span class="orb"><i></i></span><div><b>Ducato AI</b><small>Service assistant</small></div><span class="live">Live</span></div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Service insight<span class="live">Live</span></h3><div id="insightBody"></div></section>
   <p class="readst bad" id="keyNote" hidden>Add your free Gemini key in <button type="button" data-open-set style="min-height:0;padding:2px 8px;font-size:15px">Settings</button> so photos can read the km for you.</p>
 
@@ -589,7 +609,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 17;
+const WEB_VERSION = 18;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1166,7 +1186,37 @@ function pushStatus() {
   const st = JSON.stringify({odoKm: curKm(), odoDate: odo && odo.date || (lastRec && lastRec.date) || '', rate: driveRate(), items});
   if (st !== lastPushed) { lastPushed = st; try { Android.saveStatus(st); } catch (e) {} }
 }
-function render() { renderOil(); renderService(); $('#readRow').hidden = !pending; pushStatus(); }
+function miniArc(pct, col) {
+  const p = Math.max(0, Math.min(100, pct));
+  const a = Math.PI - p / 100 * Math.PI, x = (50 + 40 * Math.cos(a)).toFixed(1), y = (50 - 40 * Math.sin(a)).toFixed(1);
+  return `<svg viewBox="0 0 100 58" aria-hidden="true"><path d="M10 50A40 40 0 0 1 90 50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9" stroke-linecap="round"/>` +
+    (p > 0 ? `<path d="M10 50A40 40 0 0 1 90 50" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="${p.toFixed(1)} 100" style="filter:drop-shadow(0 0 5px ${col})"/><circle cx="${x}" cy="${y}" r="3.5" fill="#fff"/>` : '') + `</svg>`;
+}
+function shortKm(n) { n = Math.abs(n); return n >= 10000 ? (n / 1000).toFixed(0) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(n)); }
+function renderCluster() {
+  const cur = curKm();
+  $('#clNow').innerHTML = cur ? `Odometer now <b>${fmt(cur)} km</b>` : '';
+  const col = {ok: 'var(--ok)', soon: 'var(--soon)', over: 'var(--over)', none: '#4a5563'};
+  $('#clRows').innerHTML = ITEMS.map(it => {
+    const s = itemStatus(it);
+    const iv = it.ikm ? `every ${fmt(it.ikm)} km` + (it.imo ? ` or ${it.imo} mo` : '') : `every ${it.imo} months`;
+    if (s.st === 'none') {
+      return `<button type="button" class="clr none" data-log="${it.id}"><div class="arc">${miniArc(0, col.none)}<span class="an">\u2013</span></div>
+        <div class="ci"><b>${esc(it.short)}</b><small>${esc(iv)}</small><em>Not logged \u2014 tap to add when it was last done</em></div></button>`;
+    }
+    const kmMode = s.kmLeft != null;
+    const pct = Math.max(0, s.frac * 100);
+    const big = kmMode ? (s.kmLeft <= 0 ? `${fmt(-s.kmLeft)} km over` : `${fmt(s.kmLeft)} km left`) : (s.daysLeft <= 0 ? `${Math.round(-s.daysLeft / 30.44)} mo overdue` : `${Math.max(1, Math.round(s.daysLeft / 30.44))} months left`);
+    const arcNum = kmMode ? (s.kmLeft <= 0 ? '!' : shortKm(s.kmLeft)) : (s.daysLeft <= 0 ? '!' : Math.max(1, Math.round(s.daysLeft / 30.44)) + 'mo');
+    const dueLine = kmMode
+      ? `Change at <b>${fmt(s.dueKm)} km</b>` + (s.dueDate ? ` or by ${esc(fdate(s.dueDate, {month: 'short', year: 'numeric'}))}` : '')
+      : `Due by <b>${esc(fdate(s.dueDate))}</b>`;
+    const timeWarn = kmMode && s.daysLeft != null && s.daysLeft <= 0 ? `<em class="w">Time limit passed \u2014 due now</em>` : '';
+    return `<button type="button" class="clr ${s.st}" data-log="${it.id}" style="--c:${col[s.st]}"><div class="arc">${miniArc(pct, col[s.st])}<span class="an">${esc(arcNum)}</span></div>
+      <div class="ci"><b>${esc(it.short)}</b><strong>${esc(big)}</strong><small>${dueLine}</small><small>Last done ${fmt(s.last.km)} km \u00b7 ${esc(fdate(s.last.date))} \u00b7 ${esc(iv)}</small>${timeWarn}</div></button>`;
+  }).join('');
+}
+function render() { renderCluster(); renderOil(); renderService(); $('#readRow').hidden = !pending; pushStatus(); }
 
 // ---------- photos
 async function shrink(file, max, q) {
