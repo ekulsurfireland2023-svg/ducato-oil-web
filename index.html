@@ -373,6 +373,27 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 .popt.top{border-color:rgba(31,214,196,.55);box-shadow:0 0 0 1px rgba(31,214,196,.25),0 8px 24px rgba(31,214,196,.12)}
 .rk{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
 .rk.best{color:#04161a;background:linear-gradient(135deg,var(--ok),var(--ok2));padding:3px 8px;border-radius:999px}
+.gauge{max-width:none;margin:6px -4px 0}
+.hero{padding:4px 12px 14px}
+.read{margin-top:-128px}
+.drums{font-size:clamp(76px,25vw,118px);font-weight:700;letter-spacing:-.045em;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--st) 55%,transparent)) drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.drums .d{background:linear-gradient(180deg,#ffffff 35%,color-mix(in srgb,var(--st) 55%,#ffffff))!important;-webkit-background-clip:text!important;background-clip:text!important}
+.dash.over .drums .d,.dash.over .drums .c{background:linear-gradient(180deg,#fff 20%,#ff8a96)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent}
+.drums .c{font-size:.8em}
+.read{margin-top:-140px}
+.unit{font-size:26px;color:#c3ccd6}
+.facts,.facts[hidden=false]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px;margin-top:14px}
+.fact{display:block!important;padding:9px 10px;border-radius:14px;text-align:center}
+.fact small{font-size:11px}
+.fact b{font-size:15px;display:block;margin-top:2px}
+.fact i{font-size:11px;width:auto!important}
+.drums.idle{font-size:clamp(34px,10.5vw,46px)}
+.unit{font-size:22px}
+.read .sub{font-size:13px;margin-top:8px}
+.status{margin-top:26px;font-size:13px;padding:5px 11px}
+.qa{gap:6px;margin-top:12px}
+.qa .q{flex-direction:row;min-height:40px;padding:7px 6px;gap:6px;font-size:12px;border-radius:12px}
+.qa .q svg{width:16px;height:16px;flex:none}
 </style>
 </head>
 <body>
@@ -383,7 +404,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
     <div class="appbar"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fd6c4"/><stop offset="1" stop-color="#3aa8ff"/></linearGradient></defs><path d="M4 17a8 8 0 1 1 16 0" stroke="url(#mk)"/><path d="M12 17l4.5-5" stroke="#fff"/><circle cx="12" cy="17" r="1.6" fill="#fff" stroke="none"/></svg></span><div class="ttl"><h1>Ducato Service</h1><small>Fiat Ducato 2017 · 2.3 MultiJet 130</small></div><button class="gear" data-open-set type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <div class="hero">
     <div class="gauge">
-      <svg viewBox="0 0 300 175" aria-hidden="true">
+      <svg viewBox="8 22 284 146" aria-hidden="true">
         <defs><linearGradient id="gArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1fd6c4"/><stop offset="1" stop-color="#3aa8ff"/></linearGradient></defs>
         <path d="M14 160A136 136 0 0 1 286 160" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1" stroke-dasharray="1 5"/>
         <path d="M30 160A120 120 0 0 1 270 160" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16" stroke-linecap="round" pathLength="100"/>
@@ -405,7 +426,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
     <div class="facts" id="facts" hidden></div>
     <p class="pace" id="pace" hidden></p>
     <p class="warn" id="warn" hidden></p>
-    <div class="qa"><label class="q" for="odoCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 12h8"/></svg>Scan odometer</label><button type="button" class="q" data-log="oil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Log service</button><button type="button" class="q" data-tab="parts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>Find parts</button></div>
+    <div class="qa"><label class="q" for="odoCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 12h8"/></svg>Scan</label><button type="button" class="q" data-log="oil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Log service</button><button type="button" class="q" data-tab="parts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>Find parts</button></div>
     </div>
   </div>
 </section>
@@ -561,7 +582,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 11;
+const WEB_VERSION = 13;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
