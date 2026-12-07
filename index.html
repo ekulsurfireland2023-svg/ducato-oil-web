@@ -666,7 +666,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 21;
+const WEB_VERSION = 22;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -702,7 +702,7 @@ const itemById = id => ITEMS.find(i => i.id === id) || ITEMS[0];
 const VEH_PRESETS = {
   ducato: {id: 'ducato', name: 'Fiat Ducato', desc: '2017 · MWB · 2.3 MultiJet II 130', short: 'Ducato', kind: 'van',
     parts: 'Fiat Ducato X290 van, 2017, MWB, 2.3 MultiJet II 130 hp diesel (engine code likely F1AGL411D, Euro 6)', defaults: {}},
-  v40: {id: 'v40', name: 'Volvo V40', desc: '2014 · diesel', short: 'V40', kind: 'car',
+  v40: {id: 'v40', name: 'Volvo V40', desc: '2014 · diesel', short: 'V40', kind: 'car', reg: '141-D-13748',
     parts: 'Volvo V40 hatchback (2012-2019 model), 2014, diesel (D2, D3 or D4 - check the engine on the registration cert)',
     defaults: {oil: {km: 10000, mo: 12}, fuel: {km: 30000, mo: 24}, air: {km: 30000, mo: 24}, cabin: {km: 30000, mo: 12}, brake: {km: 0, mo: 24}, belt: {km: 120000, mo: 120}}}
 };
@@ -714,7 +714,11 @@ function loadVehicles() {
 let vehicles = loadVehicles();
 let curVeh = ls.get('curVeh', 'ducato');
 if (!vehicles.find(v => v.id === curVeh)) curVeh = 'ducato';
-const vehInfo = id => Object.assign({}, VEH_PRESETS[id] || {id, name: 'Vehicle', desc: '', short: 'Vehicle', kind: 'car', parts: '', defaults: {}}, vehicles.find(v => v.id === id) || {});
+const vehInfo = id => {
+  const p = VEH_PRESETS[id] || {id, name: 'Vehicle', desc: '', short: 'Vehicle', kind: 'car', parts: '', defaults: {}};
+  const v = vehicles.find(x => x.id === id) || {};
+  return Object.assign({}, p, v, {reg: v.reg || p.reg || '', vin: v.vin || ''});
+};
 const saveVehicles = () => ls.set('vehicles', JSON.stringify(vehicles));
 const ivKey = () => curVeh === 'ducato' ? 'intervals' : 'intervals:' + curVeh;
 function loadIntervals() {
