@@ -420,6 +420,24 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 .clr .ci em{font-style:normal;font-size:13px;color:var(--ok);margin-top:2px}
 .clr .ci em.w{color:var(--soon)}
 .clr.none .ci em{color:#8cc9ff}
+:root,:root[data-theme=light],:root[data-theme=dark]{--good:#22d36b;--warn:#ffc400}
+.dash.ok{--st:var(--good)}.dash.soon{--st:var(--warn)}
+.dash.ok #gFill{stroke:url(#gGood)}
+.item.ok{--st:var(--good)}.item.soon{--st:var(--warn)}
+.clr{grid-template-columns:96px minmax(0,1fr)}
+.clr .trio,.clr .qe{grid-column:1/-1}
+.clr .ci strong{color:var(--c)!important}
+.clr .stx{font-size:13px;font-weight:600;color:var(--c)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:2px}
+.trio div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.trio div.due{border-color:color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.trio small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.trio b{font:700 16px "Space Grotesk",Inter,sans-serif;color:#fff;white-space:nowrap}
+.qe{display:flex;gap:8px;margin-top:4px}
+.qe[hidden]{display:none!important}
+.qe input{flex:1;margin-top:0}
+.qe button{flex:none;padding:0 18px}
+.edit{min-height:30px;padding:4px 10px;font-size:12px;border-radius:999px;align-self:flex-start;margin-top:4px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -431,7 +449,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
     <div class="hero">
     <div class="gauge">
       <svg viewBox="8 22 284 146" aria-hidden="true">
-        <defs><linearGradient id="gArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1fd6c4"/><stop offset="1" stop-color="#3aa8ff"/></linearGradient></defs>
+        <defs><linearGradient id="gGood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16b85a"/><stop offset="1" stop-color="#5cf08f"/></linearGradient><linearGradient id="gArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1fd6c4"/><stop offset="1" stop-color="#3aa8ff"/></linearGradient></defs>
         <path d="M14 160A136 136 0 0 1 286 160" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1" stroke-dasharray="1 5"/>
         <path d="M30 160A120 120 0 0 1 270 160" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16" stroke-linecap="round" pathLength="100"/>
         <path id="gFill" class="fill" d="M30 160A120 120 0 0 1 270 160" fill="none" stroke="var(--st)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="filter:drop-shadow(0 0 8px var(--st))"/>
@@ -609,7 +627,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 18;
+const WEB_VERSION = 19;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -681,20 +699,25 @@ const kvSet = (k, v) => tx('kv', 'readwrite', s => s.put(v, k));
 const recsFor = id => changes.filter(c => (c.item || 'oil') === id && num(c.km)).sort((a, b) => b.km - a.km || String(b.date).localeCompare(String(a.date)));
 const curKm = () => { const all = changes.map(c => num(c.km) || 0); return Math.max(odo ? odo.km : 0, ...all, 0); };
 
+const warnKm = it => Math.max(1000, Math.round((it.ikm || 10000) * 0.2));
 function itemStatus(it) {
   const list = recsFor(it.id), last = list[0], cur = curKm();
   if (!last) return {it, list, st: 'none'};
   let kmLeft = null, dueKm = null, dueDate = null, daysLeft = null;
   if (it.ikm) { dueKm = last.km + it.ikm; kmLeft = dueKm - cur; }
-  const lt = toDate(last.date);
+  const lt = last.noDate ? null : toDate(last.date);
   if (it.imo && lt) { dueDate = addMonths(lt, it.imo); daysLeft = Math.round((dueDate - Date.now()) / 864e5); }
-  const kmFrac = kmLeft != null ? kmLeft / it.ikm : 1, dFrac = daysLeft != null ? daysLeft / (it.imo * 30.44) : 1;
-  const frac = Math.min(kmFrac, dFrac);
-  const over = (kmLeft != null && kmLeft <= 0) || (daysLeft != null && daysLeft <= 0);
-  const soon = !over && ((kmLeft != null && kmLeft <= Math.max(SOON, it.ikm * .1)) || (daysLeft != null && daysLeft <= 30));
-  return {it, list, last, cur, kmLeft, dueKm, dueDate, daysLeft, frac, st: over ? 'over' : soon ? 'soon' : 'ok'};
+  let st, frac;
+  if (kmLeft != null) {
+    frac = kmLeft / it.ikm;
+    st = kmLeft <= 0 ? 'over' : kmLeft <= warnKm(it) ? 'soon' : 'ok';
+  } else {
+    frac = daysLeft != null ? daysLeft / (it.imo * 30.44) : 1;
+    st = daysLeft == null ? 'ok' : daysLeft <= 0 ? 'over' : daysLeft <= 60 ? 'soon' : 'ok';
+  }
+  const timeOver = kmLeft != null && daysLeft != null && daysLeft <= 0;
+  return {it, list, last, cur, kmLeft, dueKm, dueDate, daysLeft, frac, st, timeOver};
 }
-
 function oilCalc() {
   const it = itemById('oil'), INT = it.ikm || 10000;
   const list = recsFor('oil'), last = list[0];
@@ -1098,7 +1121,7 @@ function renderOil() {
     $('#odoHint').textContent = odo ? `Last reading ${fmt(odo.km)} km on ${fdate(odo.date)}.` : 'Log your last oil change first — then keep this updated to see the km left.';
   } else {
     const pct = Math.max(0, Math.min(100, c.left / c.INT * 100));
-    const st = c.left <= 0 ? 'over' : c.left <= SOON ? 'soon' : 'ok';
+    const st = c.left <= 0 ? 'over' : c.left <= warnKm(itemById('oil')) ? 'soon' : 'ok';
     dash.classList.add(st);
     $('#gFill').setAttribute('stroke-dasharray', `${pct.toFixed(2)} 100`);
     $('#needle').style.transform = `rotate(${(-90 + pct * 1.8).toFixed(2)}deg)`;
@@ -1106,7 +1129,7 @@ function renderOil() {
     delete $('#status').dataset.log;
     $('#drums').classList.remove('idle'); $('#readSub').textContent = c.left <= 0 ? 'km overdue' : 'km to next oil change';
     $('#drums').innerHTML = (c.left < 0 ? '<span class="c">+</span>' : '') + fmt(Math.abs(c.left)).split('').map(ch => /\d/.test(ch) ? `<span class="d">${ch}</span>` : `<span class="c">${esc(ch)}</span>`).join('');
-    $('#status').textContent = st === 'over' ? 'Overdue — change it now' : st === 'soon' ? 'Due soon — book it in' : 'On schedule';
+    $('#status').textContent = st === 'over' ? `${fmt(-c.left)} km overdue — change now` : st === 'soon' ? 'Getting close — book it in' : 'Good — on schedule';
     $('#facts').hidden = false;
     $('#facts').innerHTML = [
       ['Change due at', fmt(c.due) + ' km', ''],
@@ -1195,27 +1218,60 @@ function miniArc(pct, col) {
 function shortKm(n) { n = Math.abs(n); return n >= 10000 ? (n / 1000).toFixed(0) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(n)); }
 function renderCluster() {
   const cur = curKm();
-  $('#clNow').innerHTML = cur ? `Odometer now <b>${fmt(cur)} km</b>` : '';
-  const col = {ok: 'var(--ok)', soon: 'var(--soon)', over: 'var(--over)', none: '#4a5563'};
+  $('#clNow').innerHTML = cur ? `Odometer now <b>${fmt(cur)} km</b>` : 'Scan or type your odometer below';
+  const col = {ok: 'var(--good)', soon: 'var(--warn)', over: 'var(--over)', none: '#4a5563'};
   $('#clRows').innerHTML = ITEMS.map(it => {
     const s = itemStatus(it);
-    const iv = it.ikm ? `every ${fmt(it.ikm)} km` + (it.imo ? ` or ${it.imo} mo` : '') : `every ${it.imo} months`;
+    const kmItem = !!it.ikm;
+    const iv = kmItem ? `every ${fmt(it.ikm)} km` : `every ${it.imo} months`;
+    const form = kmItem
+      ? `<form class="qe" data-item="${it.id}" ${s.st === 'none' ? '' : 'hidden'}><input type="number" inputmode="numeric" min="0" step="1" placeholder="Last change km, e.g. 276000" value="${s.last && s.last.noDate ? s.last.km : ''}"><button type="submit" class="pri">Save</button></form>`
+      : `<div class="qe"><button type="button" class="pri" data-log="${it.id}" style="width:100%">Log date last done</button></div>`;
     if (s.st === 'none') {
-      return `<button type="button" class="clr none" data-log="${it.id}"><div class="arc">${miniArc(0, col.none)}<span class="an">\u2013</span></div>
-        <div class="ci"><b>${esc(it.short)}</b><small>${esc(iv)}</small><em>Not logged \u2014 tap to add when it was last done</em></div></button>`;
+      return `<div class="clr none"><div class="arc">${miniArc(0, col.none)}<span class="an">–</span></div>
+        <div class="ci"><b>${esc(it.short)} · ${esc(iv)}</b><em>Enter the odometer km when it was last changed</em></div>${form}</div>`;
     }
-    const kmMode = s.kmLeft != null;
     const pct = Math.max(0, s.frac * 100);
-    const big = kmMode ? (s.kmLeft <= 0 ? `${fmt(-s.kmLeft)} km over` : `${fmt(s.kmLeft)} km left`) : (s.daysLeft <= 0 ? `${Math.round(-s.daysLeft / 30.44)} mo overdue` : `${Math.max(1, Math.round(s.daysLeft / 30.44))} months left`);
-    const arcNum = kmMode ? (s.kmLeft <= 0 ? '!' : shortKm(s.kmLeft)) : (s.daysLeft <= 0 ? '!' : Math.max(1, Math.round(s.daysLeft / 30.44)) + 'mo');
-    const dueLine = kmMode
-      ? `Change at <b>${fmt(s.dueKm)} km</b>` + (s.dueDate ? ` or by ${esc(fdate(s.dueDate, {month: 'short', year: 'numeric'}))}` : '')
-      : `Due by <b>${esc(fdate(s.dueDate))}</b>`;
-    const timeWarn = kmMode && s.daysLeft != null && s.daysLeft <= 0 ? `<em class="w">Time limit passed \u2014 due now</em>` : '';
-    return `<button type="button" class="clr ${s.st}" data-log="${it.id}" style="--c:${col[s.st]}"><div class="arc">${miniArc(pct, col[s.st])}<span class="an">${esc(arcNum)}</span></div>
-      <div class="ci"><b>${esc(it.short)}</b><strong>${esc(big)}</strong><small>${dueLine}</small><small>Last done ${fmt(s.last.km)} km \u00b7 ${esc(fdate(s.last.date))} \u00b7 ${esc(iv)}</small>${timeWarn}</div></button>`;
+    let big, arcNum, trio;
+    if (kmItem) {
+      big = s.kmLeft <= 0 ? `${fmt(-s.kmLeft)} km OVERDUE` : `${fmt(s.kmLeft)} km left`;
+      arcNum = s.kmLeft <= 0 ? '+' + shortKm(-s.kmLeft) : shortKm(s.kmLeft);
+      trio = `<div class="trio"><div><small>Last change</small><b>${fmt(s.last.km)}</b></div><div class="due"><small>Change at</small><b>${fmt(s.dueKm)}</b></div><div><small>Now</small><b>${fmt(s.cur)}</b></div></div>`;
+    } else {
+      const mo = Math.round(Math.abs(s.daysLeft) / 30.44);
+      big = s.daysLeft <= 0 ? `${mo} months OVERDUE` : `${Math.max(1, mo)} months left`;
+      arcNum = s.daysLeft <= 0 ? '!' : Math.max(1, mo) + 'mo';
+      trio = `<div class="trio"><div><small>Last done</small><b>${esc(fdate(s.last.date, {month: 'short', year: 'numeric'}))}</b></div><div class="due"><small>Due by</small><b>${esc(fdate(s.dueDate, {month: 'short', year: 'numeric'}))}</b></div></div>`;
+    }
+    const msg = s.st === 'over' ? 'Change it now' : s.st === 'soon' ? 'Getting close — plan the change' : 'Good';
+    const timeWarn = s.timeOver ? `<em class="w">Also over its ${it.imo}-month time limit</em>` : '';
+    return `<div class="clr ${s.st}" style="--c:${col[s.st]}"><div class="arc">${miniArc(pct, col[s.st])}<span class="an">${esc(arcNum)}</span></div>
+      <div class="ci"><b>${esc(it.short)} · ${esc(iv)}</b><strong>${esc(big)}</strong><span class="stx">${msg}</span>${timeWarn}
+      ${kmItem ? `<button type="button" class="edit" data-edit="${it.id}">Change last km</button>` : ''}</div>${trio}${form}</div>`;
   }).join('');
 }
+// inline save on each gauge
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form.qe'); if (!f) return;
+  e.preventDefault();
+  const it = itemById(f.dataset.item), km = num(f.querySelector('input').value);
+  if (!km) { toast('Type the odometer km from when it was last changed.'); return; }
+  try {
+    const prev = recsFor(it.id)[0];
+    let rec;
+    if (prev && prev.noDate) { rec = Object.assign({}, prev, {km}); changes = changes.map(c => c.id === prev.id ? rec : c); }
+    else { rec = {id: 'c' + Date.now(), item: it.id, km, date: today(), noDate: true, note: '', photo: null, createdAt: Date.now()}; changes.push(rec); }
+    await dbPut(rec);
+    if (!odo || km > odo.km) { odo = {km, date: today()}; await kvSet('odo', odo); }
+    render();
+    toast(`${it.short}: next change at ${fmt(km + it.ikm)} km`);
+  } catch (err) { toast('Couldn’t save — try again.'); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-edit]'); if (!b) return;
+  const row = b.closest('.clr'), f = row && row.querySelector('form.qe');
+  if (f) { f.hidden = !f.hidden; if (!f.hidden) { const i = f.querySelector('input'); i.value = (recsFor(b.dataset.edit)[0] || {}).km || ''; i.focus(); } }
+});
 function render() { renderCluster(); renderOil(); renderService(); $('#readRow').hidden = !pending; pushStatus(); }
 
 // ---------- photos
