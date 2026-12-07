@@ -586,7 +586,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 15;
+const WEB_VERSION = 16;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1171,7 +1171,7 @@ function gemini(model, key, b64) {
     if (window.Android && Android.gemini) {
       const id = 'g' + Date.now() + Math.random().toString(36).slice(2);
       calls[id] = {res, rej};
-      setTimeout(() => { if (calls[id]) { delete calls[id]; rej(new Error('network: timed out')); } }, 90000);
+      setTimeout(() => { if (calls[id]) { delete calls[id]; rej(new Error('timeout: Google took too long to answer')); } }, 25000);
       Android.gemini(id, key, model, b64, PROMPT);
     } else {
       fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -1181,20 +1181,22 @@ function gemini(model, key, b64) {
     }
   });
 }
-async function readKm(dataUrl) {
+async function readKm(dataUrl, onStep) {
   const key = ls.get('gemKey', '').trim();
   if (!key) { const e = new Error('nokey'); e.code = 'nokey'; throw e; }
   const b64 = dataUrl.split(',')[1];
   const first = ls.get('gemModel', '') || DEF_MODEL;
-  // Try the chosen model, retry once if Google is busy, then fall back to other models
-  const models = [first, first, ...BACKUP_MODELS.filter(m => m !== first)];
+  // Chosen model first, then backup models. Whole read gives up after about a minute.
+  const models = [first, ...BACKUP_MODELS.filter(m => m !== first)];
+  const deadline = Date.now() + 60000;
   let t, lastErr;
-  for (let i = 0; i < models.length; i++) {
+  for (let i = 0; i < models.length && Date.now() < deadline; i++) {
+    if (i > 0 && onStep) onStep(`Google is busy \u2014 trying backup AI model ${i} of ${models.length - 1}\u2026`);
     try { t = await gemini(models[i], key, b64); lastErr = null; break; }
     catch (e) {
       lastErr = e;
-      if (!/^(404|429|500|502|503|504)/.test(e.message) && !/overload|high demand|unavailable/i.test(e.message)) throw e;
-      await new Promise(r => setTimeout(r, i === 0 ? 1500 : 600));
+      if (!/^(404|429|500|502|503|504|timeout)/.test(e.message) && !/overload|high demand|unavailable/i.test(e.message)) throw e;
+      await new Promise(r => setTimeout(r, 400));
     }
   }
   if (lastErr) throw lastErr;
@@ -1208,7 +1210,8 @@ function readErr(e, el) {
   let msg;
   if (e && e.code === 'nokey') msg = 'Add your Gemini key in Settings (gear icon) so the km can be read from photos. You can type it in for now.';
   else if (/^(400|401|403)/.test(m) && /key|API_KEY|permission/i.test(m)) msg = 'Gemini didn’t accept the key — check it in Settings.';
-  else if (/^429/.test(m)) msg = 'Gemini’s free limit is used up for now — try again in a minute, or type the km in.';
+  else if (/^timeout/.test(m)) msg = 'Google\u2019s AI didn\u2019t answer in time \u2014 it\u2019s very busy right now. Type the km in, or try the photo again in a few minutes.';
+  else if (/^429/.test(m)) msg = 'Your free Gemini allowance is used up for now (your surf app shares this key). Type the km in for now \u2014 it usually resets within a minute, or by the next day if the daily limit is hit.';
   else if (/^(500|502|503|504)/.test(m) || /high demand|overload/i.test(m)) msg = 'Google’s Gemini servers are busy right now — try the photo again in a minute, or type the km in.';
   else if (/^network/.test(m)) msg = 'No internet connection — type the km in, or try again with signal.';
   else msg = 'Couldn’t read that photo (' + m.slice(0, 80) + ') — type the km in instead.';
@@ -1237,7 +1240,7 @@ async function onLogPhoto(e) {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   e.target.value = '';
   setRead($('#readSt'), 'Loading photo…', 'busy');
-  pending = await shrink(f, 1400, .82);
+  pending = await shrink(f, 1024, .8);
   $('#prev').src = pending; $('#prevWrap').hidden = false;
   $('#readRow').hidden = false;
   autoRead();
@@ -1251,7 +1254,7 @@ async function autoRead() {
   const mine = pending;
   setRead(st, 'Reading the odometer…', 'busy'); b.disabled = true;
   try {
-    const km = await readKm(mine);
+    const km = await readKm(mine, m => setRead(st, m, 'busy'));
     if (mine !== pending) return;
     if (km) { $('#km').value = km; setRead(st, `Read ${fmt(km)} km from the photo — check it matches the dash.`, 'good'); }
     else setRead(st, 'Couldn’t find an odometer reading in that photo — type the km in, or try a closer, sharper shot of the dash.', 'bad');
@@ -1299,7 +1302,7 @@ async function onOdoPhoto(e) {
   const st = $('#odoSt');
   setRead(st, 'Reading the odometer…', 'busy');
   try {
-    const km = await readKm(await shrink(f, 1400, .82));
+    const km = await readKm(await shrink(f, 1024, .8), m => setRead(st, m, 'busy'));
     if (!km) { setRead(st, 'Couldn’t find an odometer reading — try a closer, sharper shot, or type it in.', 'bad'); return; }
     $('#odoKm').value = km;
     const bad = await setOdo(km);
