@@ -554,7 +554,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 9;
+const WEB_VERSION = 10;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1371,13 +1371,25 @@ async function findPart(part) {
   let j = null, err = null;
   for (const m of models) {
     try { j = await geminiBody(m, key, body); err = null; break; }
-    catch (e) { err = e; if (!/^(404|429|500|502|503|504)/.test(e.message) && !/overload|high demand/i.test(e.message)) break; await new Promise(r => setTimeout(r, 800)); }
+    catch (e) { err = e; if (/^429/.test(e.message)) break; if (!/^(404|500|502|503|504)/.test(e.message) && !/overload|high demand/i.test(e.message)) break; await new Promise(r => setTimeout(r, 800)); }
+  }
+  let grounded = true;
+  if (!j && err && /^(429|400|403)/.test(err.message) && !/API key|API_KEY_INVALID/i.test(err.message)) {
+    // Live Google Search is blocked on this key (separate, smaller free quota) - fall back to part-number lookup
+    const el = $('#thinkTxt'); if (el) el.textContent = 'Live search unavailable — finding the right part numbers instead…';
+    const body2 = {contents: [{parts: [{text: partPrompt(part) + `
+
+IMPORTANT: you do NOT have live web search for this answer. Do not invent prices, shops or URLs: set price_eur to null, url to "" and shop to "". Focus on the correct part numbers (OE Fiat number if known, plus common aftermarket equivalents) so the owner can search them. Put any fitment uncertainty in notes.`}]}], generationConfig: {temperature: 0.2}};
+    for (const m of models) {
+      try { j = await geminiBody(m, key, body2); err = null; grounded = false; break; }
+      catch (e) { err = e; if (!/^(404|429|500|502|503|504)/.test(e.message) && !/overload|high demand/i.test(e.message)) break; await new Promise(r => setTimeout(r, 800)); }
+    }
   }
   clearInterval(tick); partBusy = false; $('#partGo').disabled = false;
   if (!j) {
     const m = String(err && err.message || '');
     const why = /^429/.test(m) ? 'Gemini’s free limit is used up for now — try again shortly.' : /^(500|502|503|504)/.test(m) ? 'Google’s servers are busy — try again in a minute.' : /^network/.test(m) ? 'No internet connection.' : /^(400|401|403)/.test(m) ? 'Gemini didn’t accept the request (' + m.slice(0, 80) + ').' : 'Search failed (' + m.slice(0, 80) + ').';
-    out.innerHTML = `<p class="readst bad">${esc(why)} You can also search these shops directly:</p>` + extLinks(part); return;
+    out.innerHTML = `<p class="readst bad">${esc(why)} You can also search these shops directly:</p>` + extLinks(part) + `<details class="more"><summary>Details from Google</summary><p class="small">${esc(m.slice(0, 300))}</p></details>`; return;
   }
   const cand = (j.candidates || [])[0] || {};
   const text = ((cand.content || {}).parts || []).map(p => p.text || '').join('');
@@ -1387,14 +1399,16 @@ async function findPart(part) {
   if (!data || !Array.isArray(data.options) || !data.options.length) {
     out.innerHTML = `<p class="readst bad">I couldn’t pull clear listings for that one. Try wording it differently, or search these shops directly:</p>` + extLinks(part) + srcHtml; return;
   }
+  if (!grounded) data.options.forEach(o => { o.url = ''; o.shop = ''; o.price_eur = null; o.price_text = ''; });
   const opts = data.options.slice(0, 6).sort((a, b) => (Number(a.price_eur) || 1e9) - (Number(b.price_eur) || 1e9));
-  out.innerHTML = (data.fitment_note ? `<p class="readst good">${esc(data.fitment_note)}</p>` : '') +
+  out.innerHTML = (grounded ? '' : `<p class="readst bad">Live price search is blocked on your Gemini key right now, so these are the matching part numbers — tap Prices to see live prices for each.</p>`) +
+    (data.fitment_note ? `<p class="readst good">${esc(data.fitment_note)}</p>` : '') +
     `<div class="pres">${opts.map(o => {
       const price = Number(o.price_eur) > 0 ? '€' + Number(o.price_eur).toFixed(2) : (o.price_text ? '' : 'Price on site');
       const url = httpsUrl(o.url);
       return `<div class="popt"><div class="ph"><div><b>${esc(o.brand || '')} ${esc(o.name || '')}</b>${o.notes ? `<small>${esc(o.notes)}</small>` : ''}</div><span class="price">${esc(price)}</span></div>
         ${o.part_number ? `<div class="pn">Part no. <code>${esc(o.part_number)}</code>${o.price_text ? ' · ' + esc(o.price_text) : ''}</div>` : (o.price_text ? `<div class="pn">${esc(o.price_text)}</div>` : '')}
-        <div class="shop"><span>${esc(o.shop || '')}</span>${url ? `<a class="go" href="${esc(url)}">Open shop</a>` : ''}</div></div>`;
+        <div class="shop"><span>${esc(o.shop || '')}</span>${url ? `<a class="go" href="${esc(url)}">Open shop</a>` : `<a class="go" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(((o.brand || '') + ' ' + (o.part_number || o.name || part)).trim())}">Prices</a>`}</div></div>`;
     }).join('')}</div>` +
     (data.tips ? `<p class="hint" style="margin-top:12px">${esc(data.tips)}</p>` : '') + extLinks(part) + srcHtml;
 }
