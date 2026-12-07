@@ -586,7 +586,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 14;
+const WEB_VERSION = 15;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1370,7 +1370,7 @@ function partPrompt(part) {
   return `You are an expert van parts buyer. Vehicle: Fiat Ducato X290 van, 2017, MWB, 2.3 MultiJet II 130 hp diesel (engine code likely F1AGL411D, Euro 6)` +
     (reg ? `, Irish registration ${reg}` : '') + (vin ? `, VIN ${vin}` : '') + `. The owner is in Ireland.
 Part needed: "${part}".
-Use Google Search to find CURRENT listings that fit this exact van from shops selling to Ireland: Irish shops first, then UK/EU shops that deliver to Ireland. Give 3 to 6 options mixing good-value and premium brands (e.g. genuine Fiat/Mopar, Bosch, Mann, Mahle, Febi, Brembo, Ferodo, TRW where relevant).
+Use Google Search to find CURRENT listings that a shop's own fitment data confirms for this exact van (Ducato type 250/290, 2014-on facelift, 2.3 MultiJet 130 Euro 6) - never list a part unless a search result shows it fits this model and engine from shops selling to Ireland: Irish shops first, then UK/EU shops that deliver to Ireland. Give 3 to 6 options mixing good-value and premium brands (e.g. genuine Fiat/Mopar, Bosch, Mann, Mahle, Febi, Brembo, Ferodo, TRW where relevant).
 Reply with ONLY a JSON object, no other text, in this shape:
 {"part":"","fitment_note":"","options":[{"brand":"","name":"","part_number":"","price_eur":0,"price_text":"","shop":"","url":"","ships_from":"","delivery_time":"","shipping_eur":0,"extra_charges":"","total_eur":0,"notes":""}],"tips":""}
 Rules: price_eur is the item price as a number in euro (convert GBP at today's rate and say so in price_text) or null if unknown.
@@ -1426,22 +1426,11 @@ async function findPart(part) {
     catch (e) { err = e; if (/^429/.test(e.message)) break; if (!/^(404|500|502|503|504)/.test(e.message) && !/overload|high demand/i.test(e.message)) break; await new Promise(r => setTimeout(r, 800)); }
   }
   let grounded = true;
-  if (!j && err && /^(429|400|403)/.test(err.message) && !/API key|API_KEY_INVALID/i.test(err.message)) {
-    // Live Google Search is blocked on this key (separate, smaller free quota) - fall back to part-number lookup
-    const el = $('#thinkTxt'); if (el) el.textContent = 'Live search unavailable — finding the right part numbers instead…';
-    const body2 = {contents: [{parts: [{text: partPrompt(part) + `
-
-IMPORTANT: you do NOT have live web search for this answer. Do not invent prices, shops or URLs: set price_eur to null, url to "" and shop to "". Focus on the correct part numbers (OE Fiat number if known, plus common aftermarket equivalents) so the owner can search them. Put any fitment uncertainty in notes.`}]}], generationConfig: {temperature: 0.2}};
-    for (const m of models) {
-      try { j = await geminiBody(m, key, body2); err = null; grounded = false; break; }
-      catch (e) { err = e; if (!/^(404|429|500|502|503|504)/.test(e.message) && !/overload|high demand/i.test(e.message)) break; await new Promise(r => setTimeout(r, 800)); }
-    }
-  }
   clearInterval(tick); partBusy = false; $('#partGo').disabled = false;
   if (!j) {
     const m = String(err && err.message || '');
-    const why = /^429/.test(m) ? 'Gemini’s free limit is used up for now — try again shortly.' : /^(500|502|503|504)/.test(m) ? 'Google’s servers are busy — try again in a minute.' : /^network/.test(m) ? 'No internet connection.' : /^(400|401|403)/.test(m) ? 'Gemini didn’t accept the request (' + m.slice(0, 80) + ').' : 'Search failed (' + m.slice(0, 80) + ').';
-    out.innerHTML = `<p class="readst bad">${esc(why)} You can also search these shops directly:</p>` + extLinks(part) + `<details class="more"><summary>Details from Google</summary><p class="small">${esc(m.slice(0, 300))}</p></details>`; return;
+    const why = /^429/.test(m) ? 'Live price search is blocked on your free Gemini key right now, so I can’t check parts or prices. I won’t guess part numbers — a wrong part is worse than none. Use the shop searches below and enter your reg on the shop’s site to get parts that fit.' : /^(500|502|503|504)/.test(m) ? 'Google’s servers are busy — try again in a minute.' : /^network/.test(m) ? 'No internet connection.' : /^(400|401|403)/.test(m) ? 'Gemini didn’t accept the request (' + m.slice(0, 80) + ').' : 'Search failed (' + m.slice(0, 80) + ').';
+    out.innerHTML = `<p class="readst bad">${esc(why)} </p>` + extLinks(part) + `<details class="more"><summary>Details from Google</summary><p class="small">${esc(m.slice(0, 300))}</p></details>`; return;
   }
   const cand = (j.candidates || [])[0] || {};
   const text = ((cand.content || {}).parts || []).map(p => p.text || '').join('');
