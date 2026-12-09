@@ -468,6 +468,8 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 .vrow.on{border-color:rgba(31,214,196,.55);background:rgba(31,214,196,.08)}
 .vrow span{position:absolute;right:14px;top:14px;font-size:11px;font-weight:700;color:var(--ok)}
 .vrow.add b{color:#8cc9ff}
+.alts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.alts button{min-height:32px;padding:4px 12px;font-size:14px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -666,7 +668,7 @@ a.go{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:60
 
 <script>
 {
-const WEB_VERSION = 22;
+const WEB_VERSION = 23;
 const SOON = 1500, DEF_MODEL = 'gemini-2.5-flash', BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1390,33 +1392,64 @@ async function shrink(file, max, q) {
 const PROMPT = 'Read the ODOMETER in this photo. It is from the owner\u2019s van or car. The odometer is the total distance the van has travelled, shown in km on the instrument cluster display (often at the bottom of the centre screen, usually 5 or 6 digits, sometimes next to "km"). Do NOT give the trip meter (TRIP A / TRIP B, usually has a decimal point), range, speed, rpm, time, date or temperature. If the photo is of a service sticker or receipt instead, give the odometer reading written on it. Reply with ONLY the odometer number as plain digits, with no spaces, commas, dots or units, e.g. 118402. If no odometer is readable, reply NONE.';
 const calls = {};
 window.__geminiDone = (id, ok, text) => { const c = calls[id]; if (!c) return; delete calls[id]; ok ? c.res(text) : c.rej(new Error(text)); };
-function gemini(model, key, b64) {
+function gemini(model, key, b64, prompt) {
+  prompt = prompt || PROMPT;
   return new Promise((res, rej) => {
     if (window.Android && Android.gemini) {
       const id = 'g' + Date.now() + Math.random().toString(36).slice(2);
       calls[id] = {res, rej};
       setTimeout(() => { if (calls[id]) { delete calls[id]; rej(new Error('timeout: Google took too long to answer')); } }, 25000);
-      Android.gemini(id, key, model, b64, PROMPT);
+      Android.gemini(id, key, model, b64, prompt);
     } else {
       fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': key},
-        body: JSON.stringify({contents: [{parts: [{text: PROMPT}, {inline_data: {mime_type: 'image/jpeg', data: b64}}]}], generationConfig: {temperature: 0}})
+        body: JSON.stringify({contents: [{parts: [{text: prompt}, {inline_data: {mime_type: 'image/jpeg', data: b64}}]}], generationConfig: {temperature: 0}})
       }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status + ': ' + (j.error && j.error.message || 'HTTP ' + r.status)); res(((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('')); }).catch(e => rej(e instanceof Error ? e : new Error('network: ' + e)));
     }
   });
 }
+function odoPrompt() {
+  const v = vehInfo(curVeh), known = curKm();
+  return `You are reading a phone photo of the dashboard of the owner's ${v.name} (${v.desc}). Your job is to find the ODOMETER: the total distance the vehicle has ever travelled, in km.
+${known ? `The last odometer reading recorded for this vehicle was ${known} km` + (odo && odo.date ? ` on ${odo.date}` : '') + `, so the true reading should be the same or higher (normally within a few thousand km). Use this to tell the odometer apart from other numbers.` : 'The odometer is usually a 5 or 6 digit whole number, often labelled "km" or with an odometer symbol.'}
+Look carefully at the whole instrument cluster, including small text at the bottom of the screens. Photos may be at an angle, blurry, with glare or at night - read the digits as best you can.
+Other numbers to IGNORE as the odometer: trip meters (TRIP, A, B, usually with a decimal point), range / distance to empty, speed, rpm, clock, date, outside temperature, average consumption, service countdown messages.
+If the photo shows a service sticker or receipt instead, the odometer is the km written on it.
+Reply with ONLY this JSON and nothing else:
+{"odometer_km": <whole number or null>, "confidence": "high" | "medium" | "low", "numbers_seen": [{"value": "<exactly as shown>", "label": "odometer" | "trip" | "range" | "speed" | "clock" | "temperature" | "consumption" | "other"}]}`;
+}
+function toNum(v) {
+  if (typeof v === 'number') return Math.round(v);
+  const t = String(v || '').trim();
+  if (/\d[.,]\d{1,2}$/.test(t)) return null;
+  return num(t.replace(/[\s.,'  ]/g, ''));
+}
+function pickKm(obj, text, known) {
+  const c = new Map();
+  const add = (v, w) => { const n = toNum(v); if (n && n >= 100 && n <= 2000000) c.set(n, Math.max(c.get(n) || 0, w)); };
+  if (obj) {
+    add(obj.odometer_km, obj.confidence === 'low' ? 2 : 3);
+    (obj.numbers_seen || []).forEach(x => { const l = String(x.label || '').toLowerCase(); if (l.includes('odo')) add(x.value, 2.5); else if (l === 'other') add(x.value, 1); });
+  } else (String(text).match(/\d[\d ,.]{2,}\d/g) || []).forEach(t => add(t, 1));
+  let list = [...c.entries()].map(([n, w]) => ({n, w}));
+  if (known) {
+    const ok = list.filter(x => x.n >= known - 20 && x.n <= known + 60000);
+    if (ok.length) list = ok.sort((a, b) => b.w - a.w || (a.n - known) - (b.n - known)).concat(list.filter(x => !ok.includes(x)));
+    else list.sort((a, b) => b.w - a.w);
+  } else list.sort((a, b) => b.w - a.w || b.n - a.n);
+  return {km: list.length ? list[0].n : null, alts: list.slice(1, 4).map(x => x.n), conf: obj && obj.confidence || 'medium'};
+}
 async function readKm(dataUrl, onStep) {
   const key = ls.get('gemKey', '').trim();
   if (!key) { const e = new Error('nokey'); e.code = 'nokey'; throw e; }
-  const b64 = dataUrl.split(',')[1];
+  const b64 = dataUrl.split(',')[1], prompt = odoPrompt(), known = curKm();
   const first = ls.get('gemModel', '') || DEF_MODEL;
-  // Chosen model first, then backup models. Whole read gives up after about a minute.
   const models = [first, ...BACKUP_MODELS.filter(m => m !== first)];
-  const deadline = Date.now() + 60000;
+  const deadline = Date.now() + 70000;
   let t, lastErr;
   for (let i = 0; i < models.length && Date.now() < deadline; i++) {
-    if (i > 0 && onStep) onStep(`Google is busy \u2014 trying backup AI model ${i} of ${models.length - 1}\u2026`);
-    try { t = await gemini(models[i], key, b64); lastErr = null; break; }
+    if (i > 0 && onStep) onStep(`Google is busy — trying backup AI model ${i} of ${models.length - 1}…`);
+    try { t = await gemini(models[i], key, b64, prompt); lastErr = null; break; }
     catch (e) {
       lastErr = e;
       if (!/^(404|429|500|502|503|504|timeout)/.test(e.message) && !/overload|high demand|unavailable/i.test(e.message)) throw e;
@@ -1424,10 +1457,14 @@ async function readKm(dataUrl, onStep) {
     }
   }
   if (lastErr) throw lastErr;
-  t = String(t || '');
-  if (/NONE/i.test(t)) return null;
-  const runs = (t.replace(/(\d)[ ,.'  ](?=\d{3}\b)/g, '$1').match(/\d+/g) || []).map(Number).filter(n => n >= 100 && n <= 2000000);
-  return runs.length ? runs.sort((a, b) => b - a)[0] : null;
+  return pickKm(parseJsonLoose(t), t, known);
+}
+function altChips(el, alts, onPick) {
+  if (!alts || !alts.length) return;
+  const w = document.createElement('div'); w.className = 'alts';
+  w.append(document.createTextNode('Not right? Tap: '));
+  alts.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = fmt(n); b.onclick = () => onPick(n); w.append(b); });
+  el.append(w);
 }
 function readErr(e, el) {
   const m = String(e && e.message || '');
@@ -1464,7 +1501,7 @@ async function onLogPhoto(e) {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   e.target.value = '';
   setRead($('#readSt'), 'Loading photo…', 'busy');
-  pending = await shrink(f, 1024, .8);
+  pending = await shrink(f, 1600, .88);
   $('#prev').src = pending; $('#prevWrap').hidden = false;
   $('#readRow').hidden = false;
   autoRead();
@@ -1478,9 +1515,13 @@ async function autoRead() {
   const mine = pending;
   setRead(st, 'Reading the odometer…', 'busy'); b.disabled = true;
   try {
-    const km = await readKm(mine, m => setRead(st, m, 'busy'));
+    const r = await readKm(mine, m => setRead(st, m, 'busy'));
     if (mine !== pending) return;
-    if (km) { $('#km').value = km; setRead(st, `Read ${fmt(km)} km from the photo — check it matches the dash.`, 'good'); }
+    const km = r.km;
+    if (km) {
+      $('#km').value = km; setRead(st, `Read ${fmt(km)} km from the photo.`, 'good');
+      altChips(st, r.alts, n => { $('#km').value = n; setRead(st, `Using ${fmt(n)} km.`, 'good'); });
+    }
     else setRead(st, 'Couldn’t find an odometer reading in that photo — type the km in, or try a closer, sharper shot of the dash.', 'bad');
   } catch (err) { readErr(err, st); }
   finally { b.disabled = false; }
@@ -1526,13 +1567,15 @@ async function onOdoPhoto(e) {
   const st = $('#odoSt');
   setRead(st, 'Reading the odometer…', 'busy');
   try {
-    const km = await readKm(await shrink(f, 1024, .8), m => setRead(st, m, 'busy'));
+    const r = await readKm(await shrink(f, 1600, .88), m => setRead(st, m, 'busy'));
+    const km = r.km;
     if (!km) { setRead(st, 'Couldn’t find an odometer reading — try a closer, sharper shot, or type it in.', 'bad'); return; }
     $('#odoKm').value = km;
     const bad = await setOdo(km);
-    if (bad) { setRead(st, `Read ${fmt(km)} km. ` + bad, 'bad'); return; }
+    if (bad) { setRead(st, `Read ${fmt(km)} km, but ` + bad.charAt(0).toLowerCase() + bad.slice(1), 'bad'); altChips(st, r.alts, async n => { const b2 = await setOdo(n); setRead(st, b2 || `Using ${fmt(n)} km — all gauges updated.`, b2 ? 'bad' : 'good'); }); return; }
     $('#odoKm').value = '';
-    setRead(st, recsFor('oil').length ? `Read ${fmt(km)} km and updated all countdowns. Wrong? Type the right number below.` : `Read ${fmt(km)} km \u2014 it\u2019s now shown at the top. Next, log your last oil change so the countdown can start.`, 'good');
+    setRead(st, recsFor('oil').length ? `Read ${fmt(km)} km — all gauges updated.` : `Read ${fmt(km)} km — now shown at the top. Next, log your last oil change.`, 'good');
+    altChips(st, r.alts.filter(n => n >= Math.max(0, ...changes.map(c => num(c.km) || 0))), async n => { const b2 = await setOdo(n); setRead(st, b2 ? b2 : `Using ${fmt(n)} km — all gauges updated.`, b2 ? 'bad' : 'good'); });
     window.scrollTo({top: 0, behavior: 'smooth'});
   } catch (err) { readErr(err, st); }
 }
